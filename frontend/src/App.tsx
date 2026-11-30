@@ -13,6 +13,7 @@ import { LiveTrackingPage } from './pages/admin/LiveTrackingPage';
 import { WorkerTaskDashboard } from './pages/worker/WorkerTaskDashboard';
 import { TaskExecutionPage } from './pages/worker/TaskExecutionPage';
 import { PublicSurveyPage } from './pages/public/PublicSurveyPage';
+import { LandingPage } from './pages/public/LandingPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { Loader2 } from 'lucide-react';
 
@@ -189,8 +190,14 @@ export default function App() {
         {/* Access Denied Route */}
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-        {/* Root and Fallback Routes */}
-        <Route path="/" element={<RootRedirect />} />
+        {/* Public 3D Landing Page */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/landing" element={<LandingPage />} />
+
+        {/* Dynamic Authenticated Redirect */}
+        <Route path="/app" element={<RootRedirect />} />
+
+        {/* Fallback Route */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
