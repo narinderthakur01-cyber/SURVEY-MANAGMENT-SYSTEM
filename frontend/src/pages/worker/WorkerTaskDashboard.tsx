@@ -130,30 +130,30 @@ export const WorkerTaskDashboard: React.FC = () => {
   const getStatusBadge = (status: TaskStatus) => {
     switch (status) {
       case 'ASSIGNED':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
+        return 'bg-[#5BA4A8]/20 text-[#5BA4A8] border-[#5BA4A8]/40';
       case 'ACCEPTED':
-        return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        return 'bg-[#BCE378]/20 text-[#BCE378] border-[#BCE378]/40';
       case 'IN_PROGRESS':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'bg-[#E59F3B]/20 text-[#E59F3B] border-[#E59F3B]/40';
       case 'COMPLETED':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        return 'bg-[#3EB870]/20 text-[#3EB870] border-[#3EB870]/40';
       case 'REJECTED':
-        return 'bg-rose-100 text-rose-800 border-rose-200';
+        return 'bg-rose-950/40 text-rose-300 border-rose-800/60';
       default:
-        return 'bg-slate-100 text-slate-800 border-slate-200';
+        return 'bg-[#14201C] text-[#A7B5AB] border-[#2C3E34]';
     }
   };
 
   const getPriorityBadge = (p: TaskPriority) => {
     switch (p) {
       case 'URGENT':
-        return 'text-rose-600 bg-rose-50 border-rose-200';
+        return 'text-rose-400 bg-rose-950/30 border-rose-800/50';
       case 'HIGH':
-        return 'text-amber-700 bg-amber-50 border-amber-200';
+        return 'text-[#E59F3B] bg-[#E59F3B]/10 border-[#E59F3B]/30';
       case 'MEDIUM':
-        return 'text-sky-700 bg-sky-50 border-sky-200';
+        return 'text-[#5BA4A8] bg-[#5BA4A8]/10 border-[#5BA4A8]/30';
       case 'LOW':
-        return 'text-slate-600 bg-slate-50 border-slate-200';
+        return 'text-[#A7B5AB] bg-[#14201C] border-[#2C3E34]';
     }
   };
 
@@ -170,65 +170,75 @@ export const WorkerTaskDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center">
-          <ClipboardCheck className="w-6 h-6 mr-2.5 text-sky-600" />
-          Field Worker Portal
-        </h1>
-        <p className="text-slate-500 text-sm mt-0.5">
-          Welcome, {user?.full_name || 'Worker'}. View your assigned surveys, collect data in the
-          field, and coordinate with supervisors.
-        </p>
+      {/* 1. Header Banner */}
+      <div className="terrain-card rounded-2xl p-6 border border-[#2C3E34]/60">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[#D4B483]/20 text-[#D4B483] border border-[#D4B483]/40 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D4B483]" />
+              <span>Field Operator Portal</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#F4F1EA] tracking-tight">
+              Welcome, {user?.full_name || 'Field Operator'}
+            </h1>
+            <p className="text-xs font-mono text-[#A7B5AB] mt-1">
+              Active Survey Assignments &bull; Field Telemetry &bull; Supervisor Sync
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-mono text-[#A7B5AB] bg-[#14201C]/80 border border-[#2C3E34] px-3.5 py-2 rounded-xl">
+            <span>Assignment Status:</span>
+            <span className="font-bold text-[#BCE378]">{tasks.length} Total</span>
+          </div>
+        </div>
       </div>
 
-      {/* Metrics Row */}
+      {/* 2. Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div
           onClick={() => setActiveTab('ASSIGNED')}
-          className={`p-5 rounded-xl border shadow-sm cursor-pointer transition-all ${
+          className={`p-5 rounded-2xl border transition-all cursor-pointer terrain-card ${
             activeTab === 'ASSIGNED'
-              ? 'bg-blue-50 border-blue-300 ring-2 ring-blue-500'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'border-[#5BA4A8] bg-[#5BA4A8]/10'
+              : 'border-[#2C3E34]/60'
           }`}
         >
-          <p className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
+          <p className="text-xs font-mono text-[#5BA4A8] uppercase tracking-wider">
             Pending Acceptance
           </p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{assignedCount}</p>
+          <p className="text-2xl font-bold font-mono text-[#F4F1EA] mt-1">{assignedCount}</p>
         </div>
 
         <div
           onClick={() => setActiveTab('ACTIVE')}
-          className={`p-5 rounded-xl border shadow-sm cursor-pointer transition-all ${
+          className={`p-5 rounded-2xl border transition-all cursor-pointer terrain-card ${
             activeTab === 'ACTIVE'
-              ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-500'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'border-[#E59F3B] bg-[#E59F3B]/10'
+              : 'border-[#2C3E34]/60'
           }`}
         >
-          <p className="text-xs font-semibold text-amber-700 uppercase tracking-wider">
+          <p className="text-xs font-mono text-[#E59F3B] uppercase tracking-wider">
             Ready / In Progress
           </p>
-          <p className="text-2xl font-bold text-amber-900 mt-1">{activeCount}</p>
+          <p className="text-2xl font-bold font-mono text-[#F4F1EA] mt-1">{activeCount}</p>
         </div>
 
         <div
           onClick={() => setActiveTab('COMPLETED')}
-          className={`p-5 rounded-xl border shadow-sm cursor-pointer transition-all ${
+          className={`p-5 rounded-2xl border transition-all cursor-pointer terrain-card ${
             activeTab === 'COMPLETED'
-              ? 'bg-emerald-50 border-emerald-300 ring-2 ring-emerald-500'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'border-[#3EB870] bg-[#3EB870]/10'
+              : 'border-[#2C3E34]/60'
           }`}
         >
-          <p className="text-xs font-semibold text-emerald-700 uppercase tracking-wider">
+          <p className="text-xs font-mono text-[#3EB870] uppercase tracking-wider">
             Completed Surveys
           </p>
-          <p className="text-2xl font-bold text-emerald-900 mt-1">{completedCount}</p>
+          <p className="text-2xl font-bold font-mono text-[#3EB870] mt-1">{completedCount}</p>
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center space-x-2 border-b border-slate-200 pb-2">
+      {/* 3. Filter Tabs */}
+      <div className="flex items-center space-x-2 border-b border-[#2C3E34]/60 pb-3 overflow-x-auto">
         {(
           [
             { key: 'ALL', label: `All Tasks (${tasks.length})` },
@@ -241,10 +251,10 @@ export const WorkerTaskDashboard: React.FC = () => {
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-colors shrink-0 ${
               activeTab === tab.key
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#BCE378] text-[#0C1311] shadow-md font-bold'
+                : 'terrain-btn-secondary'
             }`}
           >
             {tab.label}
@@ -252,20 +262,20 @@ export const WorkerTaskDashboard: React.FC = () => {
         ))}
       </div>
 
-      {/* Task List */}
+      {/* 4. Task List */}
       {isLoading ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
-          <Loader2 className="w-8 h-8 text-sky-600 animate-spin mx-auto mb-3" />
-          <p className="text-sm text-slate-500">Loading your assigned tasks...</p>
+        <div className="terrain-card rounded-2xl p-12 text-center border border-[#2C3E34]/60">
+          <Loader2 className="w-7 h-7 text-[#BCE378] animate-spin mx-auto mb-3" />
+          <p className="text-xs font-mono text-[#A7B5AB]">Loading field assignments...</p>
         </div>
       ) : filteredTasks.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
-          <ClipboardCheck className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-slate-800">No tasks in this view</h3>
-          <p className="text-xs text-slate-500 mt-1">
+        <div className="terrain-card rounded-2xl p-12 text-center border border-[#2C3E34]/60">
+          <ClipboardCheck className="w-10 h-10 text-[#A7B5AB]/40 mx-auto mb-3" />
+          <h3 className="text-sm font-bold font-mono text-[#F4F1EA]">No tasks in this view</h3>
+          <p className="text-xs font-mono text-[#A7B5AB] mt-1">
             {activeTab === 'ASSIGNED'
-              ? 'You have accepted or resolved all new task assignments.'
-              : 'No field tasks currently assigned to you in this category.'}
+              ? 'You have addressed all pending task assignments.'
+              : 'No field tasks currently logged under this category.'}
           </p>
         </div>
       ) : (
@@ -273,19 +283,19 @@ export const WorkerTaskDashboard: React.FC = () => {
           {filteredTasks.map((t) => (
             <div
               key={t.id}
-              className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
+              className="terrain-card rounded-2xl border border-[#2C3E34]/60 shadow-lg flex flex-col justify-between overflow-hidden"
             >
               <div className="p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadge(
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ${getStatusBadge(
                       t.status
                     )}`}
                   >
                     ● {t.status}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getPriorityBadge(
+                    className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border ${getPriorityBadge(
                       t.priority
                     )}`}
                   >
@@ -294,26 +304,26 @@ export const WorkerTaskDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">{t.title}</h3>
+                  <h3 className="font-bold font-mono text-[#F4F1EA] text-base">{t.title}</h3>
                   {t.description && (
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">{t.description}</p>
+                    <p className="text-xs font-mono text-[#A7B5AB] mt-1 line-clamp-2">{t.description}</p>
                   )}
                 </div>
 
-                <div className="p-2.5 bg-slate-50 rounded-lg text-xs space-y-1">
-                  <div className="flex items-center justify-between text-slate-800">
-                    <span className="font-semibold truncate">📋 {t.survey_title || 'Survey'}</span>
-                    <span className="font-mono text-slate-500">v{t.version_number || 1}</span>
+                <div className="p-3 bg-[#101916]/80 rounded-xl border border-[#2C3E34]/60 text-xs font-mono space-y-1.5">
+                  <div className="flex items-center justify-between text-[#F4F1EA]">
+                    <span className="font-semibold truncate">Instrument: {t.survey_title || 'Survey'}</span>
+                    <span className="text-[#A7B5AB]">v{t.version_number || 1}</span>
                   </div>
                   {t.location_name && (
-                    <div className="flex items-center text-slate-500">
-                      <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
+                    <div className="flex items-center text-[#A7B5AB]">
+                      <MapPin className="w-3.5 h-3.5 mr-1.5 shrink-0 text-[#BCE378]" />
                       <span className="truncate">{t.location_name}</span>
                     </div>
                   )}
                   {t.due_date && (
-                    <div className="flex items-center text-slate-500">
-                      <Calendar className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
+                    <div className="flex items-center text-[#A7B5AB]">
+                      <Calendar className="w-3.5 h-3.5 mr-1.5 shrink-0 text-[#D4B483]" />
                       <span>Due: {new Date(t.due_date).toLocaleDateString()}</span>
                     </div>
                   )}
@@ -324,9 +334,9 @@ export const WorkerTaskDashboard: React.FC = () => {
                   ar.supervisor_response ? (
                     <div
                       key={ar.id}
-                      className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900"
+                      className="p-3 bg-[#3EB870]/15 border border-[#3EB870]/40 rounded-xl text-xs font-mono text-[#3EB870]"
                     >
-                      <span className="font-bold block mb-0.5">💬 Supervisor Response:</span>
+                      <span className="font-bold block mb-0.5">Supervisor Instruction:</span>
                       {ar.supervisor_response}
                     </div>
                   ) : null
@@ -334,21 +344,21 @@ export const WorkerTaskDashboard: React.FC = () => {
 
                 {/* Open Assistance Badge */}
                 {t.assistance_requests?.some((a) => a.status === 'OPEN') && (
-                  <div className="p-2 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800 flex items-center">
-                    <Clock className="w-3.5 h-3.5 mr-1.5 flex-shrink-0" />
-                    Assistance requested — waiting for supervisor response.
+                  <div className="p-2.5 bg-[#E59F3B]/15 border border-[#E59F3B]/30 rounded-xl text-xs font-mono text-[#E59F3B] flex items-center">
+                    <Clock className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                    Assistance requested &bull; Awaiting supervisor guidance.
                   </div>
                 )}
               </div>
 
               {/* Action Buttons */}
-              <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="bg-[#101916]/80 px-5 py-3.5 border-t border-[#2C3E34]/60 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 {t.status === 'ASSIGNED' && (
                   <div className="flex items-center space-x-2 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => handleAcceptTask(t.id)}
-                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shadow-sm"
+                      className="terrain-btn-primary px-4 py-2 rounded-xl text-xs shadow-md"
                     >
                       Accept Task
                     </button>
@@ -358,7 +368,7 @@ export const WorkerTaskDashboard: React.FC = () => {
                         setRejectingTask(t);
                         setRejectionReason('');
                       }}
-                      className="px-3 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium rounded-lg"
+                      className="terrain-btn-secondary px-3 py-2 rounded-xl text-xs font-medium"
                     >
                       Decline
                     </button>
@@ -369,10 +379,10 @@ export const WorkerTaskDashboard: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate(`/worker/tasks/${t.id}/execute`)}
-                    className="inline-flex items-center px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-lg shadow-sm"
+                    className="terrain-btn-primary inline-flex items-center px-4 py-2 text-xs rounded-xl shadow-md"
                   >
                     <Play className="w-3.5 h-3.5 mr-1.5" />
-                    Start Survey
+                    Begin Survey
                   </button>
                 )}
 
@@ -381,10 +391,10 @@ export const WorkerTaskDashboard: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/worker/tasks/${t.id}/execute`)}
-                      className="inline-flex items-center px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg shadow-sm"
+                      className="terrain-btn-primary inline-flex items-center px-4 py-2 text-xs rounded-xl shadow-md"
                     >
                       <Play className="w-3.5 h-3.5 mr-1.5" />
-                      Continue Survey
+                      Resume Survey
                     </button>
                     <button
                       type="button"
@@ -392,10 +402,10 @@ export const WorkerTaskDashboard: React.FC = () => {
                         setAssistanceTask(t);
                         setAssistanceMessage('');
                       }}
-                      className="p-2 border border-slate-300 hover:bg-slate-100 rounded-lg text-slate-700"
+                      className="p-2 border border-[#2C3E34] hover:border-[#E59F3B] bg-[#14201C] rounded-xl text-[#E59F3B] transition-colors"
                       title="Request Assistance"
                     >
-                      <HelpCircle className="w-4 h-4 text-amber-600" />
+                      <HelpCircle className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
@@ -403,10 +413,10 @@ export const WorkerTaskDashboard: React.FC = () => {
                         setIssueTask(t);
                         setIssueDescription('');
                       }}
-                      className="p-2 border border-slate-300 hover:bg-slate-100 rounded-lg text-slate-700"
-                      title="Report Issue"
+                      className="p-2 border border-[#2C3E34] hover:border-rose-400 bg-[#14201C] rounded-xl text-rose-400 transition-colors"
+                      title="Report Field Issue"
                     >
-                      <Flag className="w-4 h-4 text-rose-600" />
+                      <Flag className="w-4 h-4" />
                     </button>
                   </div>
                 )}
@@ -415,9 +425,9 @@ export const WorkerTaskDashboard: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setViewingResponsesTask(t)}
-                    className="inline-flex items-center px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg"
+                    className="terrain-btn-secondary inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-semibold"
                   >
-                    <FileText className="w-3.5 h-3.5 mr-1" />
+                    <FileText className="w-3.5 h-3.5 mr-1.5 text-[#BCE378]" />
                     View Submission
                   </button>
                 )}
@@ -427,43 +437,42 @@ export const WorkerTaskDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Modal: Decline / Reject Task */}
+      {/* Modal: Decline Task */}
       {rejectingTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-in fade-in zoom-in duration-150">
-            <h2 className="text-lg font-bold text-slate-900 mb-1">Decline Task Assignment</h2>
-            <p className="text-xs text-slate-500 mb-4">
-              Please state why you cannot accept <strong>{rejectingTask.title}</strong> so your
-              supervisor can reassign it.
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="terrain-card-elevated rounded-2xl max-w-md w-full p-6 animate-fadeInUp font-mono">
+            <h2 className="text-base font-bold text-[#F4F1EA] mb-1">Decline Assignment</h2>
+            <p className="text-xs text-[#A7B5AB] mb-4">
+              Please state why you cannot accept <strong>{rejectingTask.title}</strong> for reassignment.
             </p>
 
             <form onSubmit={handleConfirmReject} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Reason for Rejection <span className="text-rose-500">*</span>
+                <label className="block text-xs text-[#A7B5AB] mb-1">
+                  Reason for Decline <span className="text-rose-400">*</span>
                 </label>
                 <textarea
                   required
                   rows={3}
-                  placeholder="e.g. In transit on another assignment / Area impassable..."
+                  placeholder="e.g. In transit on concurrent assignment..."
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end space-x-2 pt-2 border-t border-[#2C3E34]/60">
                 <button
                   type="button"
                   onClick={() => setRejectingTask(null)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50"
+                  className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isRejecting}
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-medium disabled:opacity-50"
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold disabled:opacity-50 transition-colors"
                 >
                   {isRejecting ? 'Submitting...' : 'Confirm Decline'}
                 </button>
@@ -475,43 +484,43 @@ export const WorkerTaskDashboard: React.FC = () => {
 
       {/* Modal: Request Worker Assistance */}
       {assistanceTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-in fade-in zoom-in duration-150">
-            <h2 className="text-lg font-bold text-slate-900 mb-1 flex items-center">
-              <HelpCircle className="w-5 h-5 text-amber-600 mr-2" />
-              Request Supervisor Assistance
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="terrain-card-elevated rounded-2xl max-w-md w-full p-6 animate-fadeInUp font-mono">
+            <h2 className="text-base font-bold text-[#F4F1EA] mb-1 flex items-center">
+              <HelpCircle className="w-5 h-5 text-[#E59F3B] mr-2" />
+              Request Supervisor Guidance
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
-              Task: <strong>{assistanceTask.title}</strong>
+            <p className="text-xs text-[#A7B5AB] mb-4">
+              Assignment: <strong>{assistanceTask.title}</strong>
             </p>
 
             <form onSubmit={handleSendAssistance} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Describe what assistance you need <span className="text-rose-500">*</span>
+                <label className="block text-xs text-[#A7B5AB] mb-1">
+                  Assistance Details <span className="text-rose-400">*</span>
                 </label>
                 <textarea
                   required
                   rows={3}
-                  placeholder="e.g. Cannot locate respondent dwelling / Need authorization badge..."
+                  placeholder="e.g. Cannot locate dwelling entrance / Require authorization pass..."
                   value={assistanceMessage}
                   onChange={(e) => setAssistanceMessage(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end space-x-2 pt-2 border-t border-[#2C3E34]/60">
                 <button
                   type="button"
                   onClick={() => setAssistanceTask(null)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50"
+                  className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSendingAssistance}
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-medium disabled:opacity-50 flex items-center"
+                  className="terrain-btn-primary px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 flex items-center"
                 >
                   <Send className="w-3.5 h-3.5 mr-1.5" />
                   {isSendingAssistance ? 'Sending...' : 'Send Request'}
@@ -524,58 +533,58 @@ export const WorkerTaskDashboard: React.FC = () => {
 
       {/* Modal: Report Field Issue */}
       {issueTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-in fade-in zoom-in duration-150">
-            <h2 className="text-lg font-bold text-slate-900 mb-1 flex items-center">
-              <Flag className="w-5 h-5 text-rose-600 mr-2" />
-              Report Field Issue
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="terrain-card-elevated rounded-2xl max-w-md w-full p-6 animate-fadeInUp font-mono">
+            <h2 className="text-base font-bold text-[#F4F1EA] mb-1 flex items-center">
+              <Flag className="w-5 h-5 text-rose-400 mr-2" />
+              Report Field Impediment
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
-              Task: <strong>{issueTask.title}</strong>
+            <p className="text-xs text-[#A7B5AB] mb-4">
+              Assignment: <strong>{issueTask.title}</strong>
             </p>
 
             <form onSubmit={handleReportIssue} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Issue Category</label>
+                <label className="block text-xs text-[#A7B5AB] mb-1">Issue Category</label>
                 <select
                   value={issueType}
                   onChange={(e) => setIssueType(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 >
                   <option value="ACCESS_DENIED">Access Denied / Restricted Entry</option>
                   <option value="RESPONDENT_REFUSED">Respondent Refused to Participate</option>
                   <option value="SAFETY_CONCERN">Safety or Weather Hazard</option>
                   <option value="DEVICE_MALFUNCTION">Hardware / GPS Malfunction</option>
-                  <option value="OTHER">Other Issue</option>
+                  <option value="OTHER">Other Field Issue</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Description <span className="text-rose-500">*</span>
+                <label className="block text-xs text-[#A7B5AB] mb-1">
+                  Description <span className="text-rose-400">*</span>
                 </label>
                 <textarea
                   required
                   rows={3}
-                  placeholder="Details of the incident or impediment..."
+                  placeholder="Incident details or impediment notes..."
                   value={issueDescription}
                   onChange={(e) => setIssueDescription(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end space-x-2 pt-2 border-t border-[#2C3E34]/60">
                 <button
                   type="button"
                   onClick={() => setIssueTask(null)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50"
+                  className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isReportingIssue}
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-medium disabled:opacity-50"
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold disabled:opacity-50 transition-colors"
                 >
                   {isReportingIssue ? 'Filing Issue...' : 'Submit Report'}
                 </button>
@@ -587,23 +596,23 @@ export const WorkerTaskDashboard: React.FC = () => {
 
       {/* Modal: View Completed Responses */}
       {viewingResponsesTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4 animate-in fade-in zoom-in duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h2 className="text-lg font-bold text-slate-900">
-                Survey Responses • {viewingResponsesTask.title}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="terrain-card-elevated rounded-2xl max-w-2xl w-full p-6 space-y-4 animate-fadeInUp font-mono">
+            <div className="flex items-center justify-between pb-3 border-b border-[#2C3E34]/60">
+              <h2 className="text-sm font-bold text-[#F4F1EA]">
+                Survey Submission &bull; {viewingResponsesTask.title}
               </h2>
               <button
                 type="button"
                 onClick={() => setViewingResponsesTask(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                className="p-1 text-[#A7B5AB] hover:text-[#F4F1EA] rounded"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-72 overflow-y-auto">
-              <pre className="text-xs font-mono text-slate-800 whitespace-pre-wrap">
+            <div className="bg-[#101916] border border-[#2C3E34]/60 rounded-xl p-4 max-h-72 overflow-y-auto">
+              <pre className="text-xs font-mono text-[#F4F1EA] whitespace-pre-wrap">
                 {JSON.stringify(viewingResponsesTask.survey_response_data, null, 2)}
               </pre>
             </div>
@@ -612,7 +621,7 @@ export const WorkerTaskDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingResponsesTask(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold"
+                className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs font-semibold"
               >
                 Close
               </button>

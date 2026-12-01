@@ -45,8 +45,8 @@ export const Scene3Overlay: React.FC = () => {
       </div>
 
       {/* Main Household Survey Interaction Panel (Positioned on the Right Side) */}
-      <div className="max-w-lg ml-auto my-auto pointer-events-auto w-full">
-        <div className="terrain-panel rounded-2xl p-6 sm:p-7 border border-[#34443A] shadow-2xl relative overflow-hidden terrain-hud-border">
+      <div className="max-w-[400px] ml-auto mr-0 sm:mr-4 my-auto pointer-events-auto w-full">
+        <div className="terrain-panel rounded-2xl p-5 sm:p-6 border border-[#34443A] shadow-2xl relative overflow-hidden terrain-hud-border">
           {/* Header */}
           <div className="flex items-start justify-between border-b border-[#34443A] pb-4 mb-4">
             <div>
@@ -187,9 +187,13 @@ export const Scene3Overlay: React.FC = () => {
       </div>
 
       {/* Bottom Audio-Visual Caption */}
-      <div className="pb-8 flex items-center justify-between text-xs font-mono text-[#A9B3A7]">
-        <span>Conversational Kinematics: Active</span>
-        <span>Geofence Radius: 15m (Within Tolerance)</span>
+      <div className="pb-8 flex items-center justify-between text-xs font-mono text-[#A7B5AB]">
+        <span className="px-3 py-1 rounded-full bg-[#0C1311]/85 backdrop-blur-md border border-[#2C3E34]/60 shadow-lg">
+          Conversational Kinematics: Active
+        </span>
+        <span className="px-3 py-1 rounded-full bg-[#0C1311]/85 backdrop-blur-md border border-[#2C3E34]/60 shadow-lg">
+          Geofence Radius: 15m (Within Tolerance)
+        </span>
       </div>
     </div>
   );

@@ -38,8 +38,8 @@ export const VillageScene: React.FC = () => {
             isMainSurveyor={false}
           />
 
-          {/* Resident 004 in front of House 04 */}
-          <ResidentCharacter position={[3.3, 0.1, 3.2]} />
+          {/* Resident 004 in open courtyard */}
+          <ResidentCharacter position={[-0.6, 0.1, 1.25]} />
 
           {/* Holographic Geodetic Survey Markers */}
           <SurveyMarkers />

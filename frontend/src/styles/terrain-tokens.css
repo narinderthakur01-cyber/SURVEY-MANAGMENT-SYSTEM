@@ -1,26 +1,55 @@
 :root {
-  /* TERRAIN Primary Colors */
-  --color-forest-ink: #17241F;
-  --color-fern: #496B4C;
-  --color-sage: #A8BF79;
-  --color-sandstone: #E8D7B8;
-  --color-terracotta: #D78B61;
-  --color-river-blue: #78AEB1;
+  /* ==========================================================================
+     TERRAIN DESIGN SYSTEM — REBUILT MINERAL & BOTANICAL PALETTE
+     ========================================================================== */
 
-  /* TERRAIN Interface System */
-  --color-warm-ivory: #F3F0E7;
-  --color-muted-text: #A9B3A7;
-  --color-highlight: #C7E58A;
-  --color-borders: #34443A;
+  /* 1. Base Environment & Depth */
+  --color-bg-base: #0C1311;           /* Deep Obsidian Spruce */
+  --color-bg-subtle: #101916;         /* Layered Dark Mineral */
+  --color-bg-surface: #14201C;        /* Natural Mineral Surface */
 
-  /* Glass and Surface variants */
-  --surface-ink: rgba(23, 36, 31, 0.88);
-  --surface-ink-card: rgba(23, 36, 31, 0.72);
-  --border-subtle: rgba(52, 68, 58, 0.8);
-  --border-highlight: rgba(199, 229, 138, 0.4);
+  /* 2. Elevated Translucent Surfaces (Glassmorphism & Depth) */
+  --surface-base: rgba(16, 25, 22, 0.82);
+  --surface-card: rgba(22, 34, 30, 0.72);
+  --surface-card-hover: rgba(28, 44, 39, 0.85);
+  --surface-input: rgba(12, 19, 17, 0.75);
+
+  /* 3. Borders & Separation */
+  --color-border-subtle: rgba(72, 98, 86, 0.28);
+  --color-border-default: rgba(94, 126, 111, 0.42);
+  --color-border-highlight: rgba(188, 227, 120, 0.45);
+
+  /* 4. Natural Typography System */
+  --color-text-primary: #F4F1EA;      /* Warm Ivory / Natural Parchment (High Contrast) */
+  --color-text-secondary: #A7B5AB;    /* Muted Sage Mist */
+  --color-text-tertiary: #6F8276;     /* Mineral Lichen */
+
+  /* 5. Natural Brand & Botanical Accents */
+  --color-accent-lime: #BCE378;       /* Luminous Mineral Lime / Peridot (Primary CTA) */
+  --color-accent-spruce: #4E7A59;     /* Deep Botanical Spruce */
+  --color-accent-sandstone: #D4B483;  /* Warm Sandstone */
+  --color-accent-terracotta: #C96E4B; /* Earth Terracotta */
+  --color-accent-teal: #5BA4A8;       /* River Glacial Teal */
+
+  /* 6. Semantic Status System */
+  --status-success: #3EB870;
+  --status-success-bg: rgba(62, 184, 112, 0.14);
+  --status-success-border: rgba(62, 184, 112, 0.38);
+
+  --status-warning: #E59F3B;
+  --status-warning-bg: rgba(229, 159, 59, 0.14);
+  --status-warning-border: rgba(229, 159, 59, 0.38);
+
+  --status-error: #E05D52;
+  --status-error-bg: rgba(224, 93, 82, 0.14);
+  --status-error-border: rgba(224, 93, 82, 0.38);
+
+  --status-info: #5BA4A8;
+  --status-info-bg: rgba(91, 164, 168, 0.14);
+  --status-info-border: rgba(91, 164, 168, 0.38);
 }
 
-/* Custom Lenis Smooth Scroll Configuration */
+/* Lenis Smooth Scroll Configuration */
 html.lenis, html.lenis body {
   height: auto;
 }
@@ -41,28 +70,95 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-/* TERRAIN Typography Utilities */
+/* Typography Utilities */
 .font-terrain-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
 .font-terrain-serif {
   font-family: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
-/* Glassmorphism Panel in TERRAIN Dark Identity */
+/* Unified Surface Classes */
 .terrain-panel {
-  background: var(--surface-ink);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface-base);
+  border: 1px solid var(--color-border-subtle);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
-.terrain-panel-glow {
-  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-subtle);
+.terrain-card {
+  background: var(--surface-card);
+  border: 1px solid var(--color-border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
 }
 
+.terrain-card:hover {
+  background: var(--surface-card-hover);
+  border-color: var(--color-border-default);
+}
+
+.terrain-card-elevated {
+  background: var(--surface-card);
+  border: 1px solid var(--color-border-default);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--color-border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Interactive Components */
+.terrain-input {
+  background: var(--surface-input);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+  font-family: ui-monospace, monospace;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.terrain-input:focus {
+  outline: none;
+  border-color: var(--color-accent-lime);
+  box-shadow: 0 0 0 1px var(--color-accent-lime);
+}
+
+.terrain-btn-primary {
+  background-color: var(--color-accent-lime);
+  color: #0C1311;
+  font-weight: 700;
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(188, 227, 120, 0.22);
+}
+
+.terrain-btn-primary:hover:not(:disabled) {
+  background-color: #CFEFA0;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(188, 227, 120, 0.32);
+}
+
+.terrain-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.terrain-btn-secondary {
+  background: rgba(22, 34, 30, 0.6);
+  border: 1px solid var(--color-border-default);
+  color: var(--color-text-primary);
+  font-family: ui-monospace, monospace;
+  transition: all 0.2s ease;
+}
+
+.terrain-btn-secondary:hover:not(:disabled) {
+  background: rgba(32, 48, 42, 0.85);
+  border-color: var(--color-accent-lime);
+  color: var(--color-accent-lime);
+}
+
+/* Subtle HUD Accent Notch */
 .terrain-hud-border {
   position: relative;
 }
@@ -74,13 +170,55 @@ html.lenis, html.lenis body {
   left: 12px;
   width: 24px;
   height: 2px;
-  background-color: var(--color-highlight);
+  background-color: var(--color-accent-lime);
 }
 
-/* Custom Scanline & Grid Effect for Operations HUD */
-.terrain-grid-bg {
-  background-image: 
-    linear-gradient(to right, rgba(52, 68, 58, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(52, 68, 58, 0.25) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Thermal Liquid Floating Animations */
+@keyframes thermalDriftA {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(45px, -35px) scale(1.08);
+  }
+  100% {
+    transform: translate(-35px, 25px) scale(0.95);
+  }
+}
+
+@keyframes thermalDriftB {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(-40px, 30px) scale(0.92);
+  }
+  100% {
+    transform: translate(30px, -45px) scale(1.06);
+  }
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reduced Motion Mode Support */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

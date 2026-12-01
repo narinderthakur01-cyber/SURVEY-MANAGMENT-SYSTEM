@@ -47,7 +47,7 @@ export const Scene5Overlay: React.FC = () => {
   ];
 
   return (
-    <div className="w-full h-full flex flex-col justify-between p-6 sm:p-12 md:p-16 pointer-events-none">
+    <div className="w-full h-full flex flex-col justify-between p-4 sm:p-10 md:p-16 pb-32 sm:pb-24 pointer-events-none overflow-y-auto">
       {/* Top Scene Marker */}
       <div className="pt-20 sm:pt-24 flex items-center justify-between">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#17241F]/85 border border-[#34443A] text-xs font-mono text-[#C7E58A] backdrop-blur-md">
@@ -95,19 +95,19 @@ export const Scene5Overlay: React.FC = () => {
             })}
           </div>
 
-          {/* Architectural Pill Badges */}
+          {/* Enterprise Capability Badges */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 text-[11px] font-mono text-[#A9B3A7]">
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17241F] border border-[#34443A]">
-              <Database className="w-3.5 h-3.5 text-[#C7E58A]" /> PostgreSQL 18 + Alembic
+              <Database className="w-3.5 h-3.5 text-[#C7E58A]" /> Intelligent Survey Operations
             </span>
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17241F] border border-[#34443A]">
-              <Lock className="w-3.5 h-3.5 text-[#4EBA6F]" /> Argon2id + Anti-Replay Tokens
+              <Lock className="w-3.5 h-3.5 text-[#4EBA6F]" /> Cryptographic Audit Trails
             </span>
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17241F] border border-[#34443A]">
-              <MapPin className="w-3.5 h-3.5 text-[#78AEB1]" /> Leaflet & Three.js Telemetry
+              <MapPin className="w-3.5 h-3.5 text-[#78AEB1]" /> Real-Time Geographic Coverage
             </span>
             <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17241F] border border-[#34443A]">
-              <Layers className="w-3.5 h-3.5 text-[#E87A38]" /> Role-Based Access Control
+              <Layers className="w-3.5 h-3.5 text-[#E87A38]" /> Hierarchical Workforce Coordination
             </span>
           </div>
 

@@ -220,34 +220,34 @@ export const AdminTaskManagementPage: React.FC = () => {
   const getStatusBadge = (status: TaskStatus) => {
     switch (status) {
       case 'PENDING':
-        return 'bg-slate-100 text-slate-800 border-slate-200';
+        return 'bg-[#14201C] text-[#A7B5AB] border-[#2C3E34]';
       case 'ASSIGNED':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
+        return 'bg-[#5BA4A8]/20 text-[#5BA4A8] border-[#5BA4A8]/40';
       case 'ACCEPTED':
-        return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        return 'bg-[#BCE378]/20 text-[#BCE378] border-[#BCE378]/40';
       case 'IN_PROGRESS':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'bg-[#E59F3B]/20 text-[#E59F3B] border-[#E59F3B]/40';
       case 'COMPLETED':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        return 'bg-[#3EB870]/20 text-[#3EB870] border-[#3EB870]/40';
       case 'REJECTED':
-        return 'bg-rose-100 text-rose-800 border-rose-200';
+        return 'bg-rose-950/40 text-rose-300 border-rose-800/60';
       case 'CANCELLED':
-        return 'bg-slate-200 text-slate-600 border-slate-300';
+        return 'bg-[#14201C] text-[#6F8276] border-[#2C3E34]';
       default:
-        return 'bg-slate-100 text-slate-700';
+        return 'bg-[#14201C] text-[#A7B5AB] border-[#2C3E34]';
     }
   };
 
   const getPriorityBadge = (p: TaskPriority) => {
     switch (p) {
       case 'URGENT':
-        return 'text-rose-600 bg-rose-50 border-rose-200';
+        return 'text-rose-400 bg-rose-950/30 border-rose-800/50';
       case 'HIGH':
-        return 'text-amber-700 bg-amber-50 border-amber-200';
+        return 'text-[#E59F3B] bg-[#E59F3B]/10 border-[#E59F3B]/30';
       case 'MEDIUM':
-        return 'text-sky-700 bg-sky-50 border-sky-200';
+        return 'text-[#5BA4A8] bg-[#5BA4A8]/10 border-[#5BA4A8]/30';
       case 'LOW':
-        return 'text-slate-600 bg-slate-50 border-slate-200';
+        return 'text-[#A7B5AB] bg-[#14201C] border-[#2C3E34]';
     }
   };
 
@@ -274,93 +274,98 @@ export const AdminTaskManagementPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-mono">
       {/* Header and Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center">
-            <ClipboardList className="w-6 h-6 mr-2.5 text-sky-600" />
-            Field Task Management
-          </h1>
-          <p className="text-slate-500 text-sm mt-0.5">
-            Coordinate survey assignments, monitor field execution progress, and support workers.
-          </p>
-        </div>
+      <div className="terrain-card rounded-2xl p-6 border border-[#2C3E34]/60">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[#BCE378]/20 text-[#BCE378] border border-[#BCE378]/40 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#BCE378]" />
+              <span>Workforce Mission Dispatch</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#F4F1EA] tracking-tight">
+              Field Task Management
+            </h1>
+            <p className="text-xs text-[#A7B5AB] mt-1">
+              Coordinate survey assignments, monitor field execution progress, and support workers.
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setIsCreateModalOpen(true);
-            setCreateError(null);
-          }}
-          className="inline-flex items-center justify-center px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Create Field Task
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsCreateModalOpen(true);
+              setCreateError(null);
+            }}
+            className="terrain-btn-primary inline-flex items-center justify-center px-4 py-2.5 text-xs rounded-xl shadow-md shrink-0"
+          >
+            <Plus className="w-4 h-4 mr-1.5" />
+            <span>Create Field Task</span>
+          </button>
+        </div>
       </div>
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div className="terrain-card p-5 rounded-2xl border border-[#2C3E34]/60 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tasks</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{totalTasks}</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#A7B5AB]">Total Tasks</p>
+            <p className="text-2xl font-bold text-[#F4F1EA] mt-1">{totalTasks}</p>
           </div>
-          <div className="p-3 bg-slate-50 text-slate-600 rounded-lg">
-            <Layers className="w-6 h-6" />
+          <div className="p-3 bg-[#14201C] text-[#5BA4A8] rounded-xl border border-[#2C3E34]">
+            <Layers className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div className="terrain-card p-5 rounded-2xl border border-[#2C3E34]/60 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active in Field</p>
-            <p className="text-2xl font-bold text-sky-600 mt-1">{inProgressTasks}</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#A7B5AB]">Active in Field</p>
+            <p className="text-2xl font-bold text-[#BCE378] mt-1">{inProgressTasks}</p>
           </div>
-          <div className="p-3 bg-sky-50 text-sky-600 rounded-lg">
-            <Clock className="w-6 h-6" />
+          <div className="p-3 bg-[#14201C] text-[#BCE378] rounded-xl border border-[#2C3E34]">
+            <Clock className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div className="terrain-card p-5 rounded-2xl border border-[#2C3E34]/60 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Completed</p>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">{completedTasks}</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#A7B5AB]">Completed</p>
+            <p className="text-2xl font-bold text-[#3EB870] mt-1">{completedTasks}</p>
           </div>
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
-            <CheckCircle2 className="w-6 h-6" />
+          <div className="p-3 bg-[#14201C] text-[#3EB870] rounded-xl border border-[#2C3E34]">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div className="terrain-card p-5 rounded-2xl border border-[#2C3E34]/60 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Assistance Needed</p>
-            <p className="text-2xl font-bold text-amber-600 mt-1">{assistanceRequestsOpen}</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#A7B5AB]">Assistance Needed</p>
+            <p className="text-2xl font-bold text-[#E59F3B] mt-1">{assistanceRequestsOpen}</p>
           </div>
-          <div className="p-3 bg-amber-50 text-amber-600 rounded-lg">
-            <HelpCircle className="w-6 h-6" />
+          <div className="p-3 bg-[#14201C] text-[#E59F3B] rounded-xl border border-[#2C3E34]">
+            <HelpCircle className="w-5 h-5" />
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="terrain-card p-4 rounded-2xl border border-[#2C3E34]/60 flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#A7B5AB] absolute left-3.5 top-3 pointer-events-none" />
           <input
             type="text"
             placeholder="Search tasks, workers, locations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            className="w-full pl-10 pr-4 py-2 terrain-input rounded-xl text-xs"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto text-xs">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-medium bg-white focus:ring-2 focus:ring-sky-500"
+            className="px-3 py-1.5 terrain-input rounded-xl text-xs"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">Pending</option>
@@ -375,7 +380,7 @@ export const AdminTaskManagementPage: React.FC = () => {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-medium bg-white focus:ring-2 focus:ring-sky-500"
+            className="px-3 py-1.5 terrain-input rounded-xl text-xs"
           >
             <option value="ALL">All Priorities</option>
             <option value="URGENT">Urgent</option>
@@ -388,15 +393,15 @@ export const AdminTaskManagementPage: React.FC = () => {
 
       {/* Tasks Grid / List */}
       {isLoading ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
-          <Loader2 className="w-8 h-8 text-sky-600 animate-spin mx-auto mb-3" />
-          <p className="text-sm text-slate-500">Loading task records...</p>
+        <div className="terrain-card rounded-2xl p-12 text-center border border-[#2C3E34]/60">
+          <Loader2 className="w-8 h-8 text-[#BCE378] animate-spin mx-auto mb-3" />
+          <p className="text-xs text-[#A7B5AB]">Loading task records...</p>
         </div>
       ) : filteredTasks.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
-          <ClipboardList className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-slate-800">No field tasks found</h3>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+        <div className="terrain-card rounded-2xl p-12 text-center border border-[#2C3E34]/60">
+          <ClipboardList className="w-10 h-10 text-[#A7B5AB]/40 mx-auto mb-3" />
+          <h3 className="text-sm font-bold text-[#F4F1EA]">No field tasks found</h3>
+          <p className="text-xs text-[#A7B5AB] mt-1 max-w-sm mx-auto">
             {searchQuery || statusFilter !== 'ALL'
               ? 'No tasks match the active search and filter conditions.'
               : 'Create a new task to assign field workers to published surveys.'}
@@ -411,9 +416,9 @@ export const AdminTaskManagementPage: React.FC = () => {
             return (
               <div
                 key={t.id}
-                className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
+                className="terrain-card rounded-2xl border border-[#2C3E34]/60 shadow-lg flex flex-col justify-between overflow-hidden"
               >
-                <div className="p-5 space-y-3">
+                <div className="p-5 space-y-3 font-mono">
                   {/* Card Header */}
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -424,7 +429,7 @@ export const AdminTaskManagementPage: React.FC = () => {
                       ● {t.status}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getPriorityBadge(
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getPriorityBadge(
                         t.priority
                       )}`}
                     >
@@ -433,48 +438,48 @@ export const AdminTaskManagementPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-slate-900 text-base line-clamp-1">{t.title}</h3>
+                    <h3 className="font-bold text-[#F4F1EA] text-base line-clamp-1">{t.title}</h3>
                     {t.description && (
-                      <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{t.description}</p>
+                      <p className="text-xs text-[#A7B5AB] mt-0.5 line-clamp-2">{t.description}</p>
                     )}
                   </div>
 
                   {/* Survey Info */}
-                  <div className="p-2.5 bg-slate-50 rounded-lg text-xs space-y-1">
-                    <div className="flex items-center justify-between text-slate-700">
+                  <div className="p-2.5 bg-[#14201C]/80 border border-[#2C3E34]/60 rounded-xl text-xs space-y-1">
+                    <div className="flex items-center justify-between text-[#F4F1EA]">
                       <span className="font-semibold truncate max-w-[190px]">
                         📋 {t.survey_title || 'Survey'}
                       </span>
-                      <span className="font-mono text-slate-500">v{t.version_number || 1}</span>
+                      <span className="text-[#A7B5AB]">v{t.version_number || 1}</span>
                     </div>
                     {t.team_name && (
-                      <div className="text-[11px] text-slate-500">Team: {t.team_name}</div>
+                      <div className="text-[11px] text-[#A7B5AB]">Team: {t.team_name}</div>
                     )}
                   </div>
 
                   {/* Worker & Location Meta */}
-                  <div className="space-y-1.5 text-xs text-slate-600">
+                  <div className="space-y-1.5 text-xs text-[#A7B5AB]">
                     <div className="flex items-center">
-                      <UserCheck className="w-3.5 h-3.5 text-slate-400 mr-2 flex-shrink-0" />
+                      <UserCheck className="w-3.5 h-3.5 text-[#5BA4A8] mr-2 shrink-0" />
                       <span className="truncate">
                         {t.assigned_worker_name ? (
-                          <span className="font-medium text-slate-800">{t.assigned_worker_name}</span>
+                          <span className="font-medium text-[#F4F1EA]">{t.assigned_worker_name}</span>
                         ) : (
-                          <span className="text-amber-600 italic">Unassigned</span>
+                          <span className="text-[#E59F3B] italic">Unassigned</span>
                         )}
                       </span>
                     </div>
 
                     {t.location_name && (
-                      <div className="flex items-center text-slate-500 truncate">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400 mr-2 flex-shrink-0" />
+                      <div className="flex items-center text-[#A7B5AB] truncate">
+                        <MapPin className="w-3.5 h-3.5 text-[#BCE378] mr-2 shrink-0" />
                         <span className="truncate">{t.location_name}</span>
                       </div>
                     )}
 
                     {t.due_date && (
-                      <div className="flex items-center text-slate-500">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400 mr-2 flex-shrink-0" />
+                      <div className="flex items-center text-[#A7B5AB]">
+                        <Calendar className="w-3.5 h-3.5 text-[#D4B483] mr-2 shrink-0" />
                         <span>Due: {new Date(t.due_date).toLocaleDateString()}</span>
                       </div>
                     )}
@@ -482,7 +487,7 @@ export const AdminTaskManagementPage: React.FC = () => {
 
                   {/* Alerts & Rejections */}
                   {t.rejection_reason && (
-                    <div className="p-2 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-700">
+                    <div className="p-2 bg-rose-950/40 border border-rose-800 rounded-xl text-[11px] text-rose-300">
                       <strong>Worker Declined:</strong> {t.rejection_reason}
                     </div>
                   )}
@@ -490,13 +495,13 @@ export const AdminTaskManagementPage: React.FC = () => {
                   {(openAssistance > 0 || openIssues > 0) && (
                     <div className="flex items-center space-x-2 pt-1">
                       {openAssistance > 0 && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#E59F3B]/20 text-[#E59F3B] border border-[#E59F3B]/40">
                           <MessageSquare className="w-3 h-3 mr-1" />
                           {openAssistance} Assistance Req
                         </span>
                       )}
                       {openIssues > 0 && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950/40 text-rose-300 border border-rose-800/60">
                           <ShieldAlert className="w-3 h-3 mr-1" />
                           {openIssues} Issue(s)
                         </span>
@@ -506,11 +511,11 @@ export const AdminTaskManagementPage: React.FC = () => {
                 </div>
 
                 {/* Card Actions Footer */}
-                <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                <div className="bg-[#101916]/80 px-5 py-3 border-t border-[#2C3E34]/60 flex items-center justify-between text-xs font-mono">
                   <button
                     type="button"
                     onClick={() => setSelectedTask(t)}
-                    className="font-semibold text-sky-700 hover:text-sky-800 flex items-center"
+                    className="font-semibold text-[#BCE378] hover:text-[#CFEFA0] flex items-center transition-colors"
                   >
                     <History className="w-3.5 h-3.5 mr-1" />
                     Details & Audit

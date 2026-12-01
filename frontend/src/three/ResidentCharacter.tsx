@@ -10,8 +10,8 @@ interface ResidentProps {
 }
 
 export const ResidentCharacter: React.FC<ResidentProps> = ({
-  position = [3.3, 0.1, 3.2],
-  rotationY = -Math.PI * 0.75, // Facing surveyor arriving from south-west
+  position = [-0.6, 0.1, 1.25],
+  rotationY = -Math.PI / 2, // Facing surveyor arriving from West
 }) => {
   const groupRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
@@ -26,7 +26,7 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
 
     if (!groupRef.current) return;
 
-    // 1. Natural idle breathing expansion (chest bobs gently)
+    // Natural idle breathing expansion
     const breath = Math.sin(t * 1.8) * 0.015;
     if (torsoRef.current) {
       torsoRef.current.position.y = 0.7 + breath;
@@ -34,13 +34,10 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
     }
 
     if (activeScene === 3) {
-      // SCENE 03: CONVERSATIONAL INTERACTION
-      // Conversational rhythm: periods of speaking/gesturing and listening
-      const convoCycle = Math.sin(t * 0.9); // ~7-second conversational cycle
+      // SCENE 03: BELIEVABLE CONVERSATIONAL INTERACTION
+      const convoCycle = Math.sin(t * 0.9);
 
-      // Head nods and rotates as they respond to the surveyor's survey questions
       if (headRef.current) {
-        // Listening nods & answering nods
         const nod = Math.sin(t * 3.2) * 0.08;
         const headTilt = Math.sin(t * 0.8) * 0.06;
         headRef.current.rotation.x = nod;
@@ -48,16 +45,13 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
         headRef.current.rotation.z = Math.sin(t * 1.1) * 0.04;
       }
 
-      // Conversational hand gestures
       if (rightArmRef.current) {
-        // When convoCycle > 0, gesturing while speaking
         if (convoCycle > 0) {
           const gestureLift = Math.sin(t * 2.5) * 0.25;
-          rightArmRef.current.rotation.x = -0.6 - gestureLift;
+          rightArmRef.current.rotation.x = -0.55 - gestureLift;
           rightArmRef.current.rotation.y = 0.3;
-          rightArmRef.current.rotation.z = 0.3 + Math.sin(t * 3.0) * 0.15;
+          rightArmRef.current.rotation.z = 0.28 + Math.sin(t * 3.0) * 0.12;
         } else {
-          // Relaxed resting arm during listening pause
           rightArmRef.current.rotation.x = -0.1;
           rightArmRef.current.rotation.y = 0;
           rightArmRef.current.rotation.z = 0.08;
@@ -65,12 +59,10 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
       }
 
       if (leftArmRef.current) {
-        // Subtle secondary hand motion
         leftArmRef.current.rotation.x = -0.15 + Math.sin(t * 1.5) * 0.08;
         leftArmRef.current.rotation.z = -0.08;
       }
     } else {
-      // Normal peaceful idle
       if (headRef.current) {
         headRef.current.rotation.x = 0.05 + Math.sin(t * 0.7) * 0.03;
         headRef.current.rotation.y = Math.sin(t * 0.5) * 0.08;
@@ -95,7 +87,6 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
             <boxGeometry args={[0.085, 0.4, 0.095]} />
             <primitive object={terrainMaterials.roofSlate} attach="material" />
           </mesh>
-          {/* Shoes */}
           <mesh position={[0, -0.41, 0.03]} castShadow>
             <boxGeometry args={[0.095, 0.07, 0.15]} />
             <primitive object={terrainMaterials.darkTimber} attach="material" />
@@ -103,13 +94,12 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
         </group>
       ))}
 
-      {/* 2. TORSO (Warm Cardigan / Casual Village Resident) */}
+      {/* 2. TORSO (Warm Cardigan / Casual Resident) */}
       <group ref={torsoRef} position={[0, 0.7, 0]}>
         <mesh castShadow>
           <boxGeometry args={[0.3, 0.38, 0.19]} />
           <primitive object={terrainMaterials.roadPath} attach="material" />
         </mesh>
-        {/* Collar / Scarf */}
         <mesh position={[0, 0.18, 0.08]} castShadow>
           <boxGeometry args={[0.18, 0.06, 0.06]} />
           <primitive object={terrainMaterials.roofTerracotta} attach="material" />
@@ -122,7 +112,6 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
           <boxGeometry args={[0.17, 0.17, 0.17]} />
           <primitive object={terrainMaterials.skinTone} attach="material" />
         </mesh>
-        {/* Hair / Headwear */}
         <mesh position={[0, 0.08, -0.02]} castShadow>
           <boxGeometry args={[0.19, 0.08, 0.18]} />
           <primitive object={terrainMaterials.darkTimber} attach="material" />
@@ -130,26 +119,22 @@ export const ResidentCharacter: React.FC<ResidentProps> = ({
       </group>
 
       {/* 4. ARMS */}
-      {/* Left Arm */}
       <group ref={leftArmRef} position={[-0.19, 0.84, 0]}>
         <mesh position={[0, -0.16, 0]} castShadow>
           <boxGeometry args={[0.075, 0.32, 0.075]} />
           <primitive object={terrainMaterials.roadPath} attach="material" />
         </mesh>
-        {/* Hand */}
         <mesh position={[0, -0.32, 0]} castShadow>
           <boxGeometry args={[0.065, 0.07, 0.065]} />
           <primitive object={terrainMaterials.skinTone} attach="material" />
         </mesh>
       </group>
 
-      {/* Right Arm */}
       <group ref={rightArmRef} position={[0.19, 0.84, 0]}>
         <mesh position={[0, -0.16, 0]} castShadow>
           <boxGeometry args={[0.075, 0.32, 0.075]} />
           <primitive object={terrainMaterials.roadPath} attach="material" />
         </mesh>
-        {/* Hand */}
         <mesh position={[0, -0.32, 0]} castShadow>
           <boxGeometry args={[0.065, 0.07, 0.065]} />
           <primitive object={terrainMaterials.skinTone} attach="material" />

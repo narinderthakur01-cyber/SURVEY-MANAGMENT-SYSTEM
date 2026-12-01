@@ -6,13 +6,12 @@ import { TERRAIN_COLORS } from './materials';
 export const RoutePath: React.FC = () => {
   const { activeScene, scrollProgress } = useSimulationStore();
 
-  // Primary Path Curve from Start to House 04
   const primaryCurvePoints = useMemo(() => {
     return [
-      new THREE.Vector3(-0.6, 0.12, 0.4),
-      new THREE.Vector3(0.4, 0.12, 1.0),
-      new THREE.Vector3(1.6, 0.12, 1.8),
-      new THREE.Vector3(2.8, 0.12, 2.7),
+      new THREE.Vector3(-2.2, 0.12, 0.0),
+      new THREE.Vector3(-1.8, 0.12, 0.45),
+      new THREE.Vector3(-1.6, 0.12, 0.85),
+      new THREE.Vector3(-1.5, 0.12, 1.25),
     ];
   }, []);
 
@@ -20,18 +19,15 @@ export const RoutePath: React.FC = () => {
     return new THREE.CatmullRomCurve3(primaryCurvePoints);
   }, [primaryCurvePoints]);
 
-  // Determine how much of the path is revealed based on scene and scroll progress
   let drawProgress = 0;
   if (activeScene === 1) {
     drawProgress = 0.05;
   } else if (activeScene === 2) {
-    // Reveal progressively during Scene 2
     drawProgress = Math.min(Math.max((scrollProgress - 0.2) / 0.2, 0.05), 1.0);
   } else {
     drawProgress = 1.0;
   }
 
-  // Create partial geometry along the spline
   const pathGeometry = useMemo(() => {
     const points = primarySpline.getPoints(40);
     const visibleCount = Math.max(Math.floor(points.length * drawProgress), 2);
@@ -39,7 +35,6 @@ export const RoutePath: React.FC = () => {
     return new THREE.BufferGeometry().setFromPoints(visiblePoints);
   }, [primarySpline, drawProgress]);
 
-  // Primary Line Object
   const primaryLineObj = useMemo(() => {
     const mat = new THREE.LineBasicMaterial({
       color: activeScene >= 3 ? 0x4EBA6F : 0xF59E0B,
@@ -50,23 +45,21 @@ export const RoutePath: React.FC = () => {
     return new THREE.Line(pathGeometry, mat);
   }, [pathGeometry, activeScene]);
 
-  // Secondary Operations Routes (Scene 4 & 5)
   const secondaryLines = useMemo(() => {
     const line1 = [
-      new THREE.Vector3(-2.4, 0.4, -0.5),
-      new THREE.Vector3(-4.0, 0.2, -1.8),
-      new THREE.Vector3(-6.0, 0.2, -3.4),
+      new THREE.Vector3(-3.6, 0.35, -0.4),
+      new THREE.Vector3(-5.5, 0.2, -2.5),
+      new THREE.Vector3(-7.2, 0.2, -4.0),
     ];
     const line2 = [
-      new THREE.Vector3(0.0, 0.12, 0.8),
-      new THREE.Vector3(0.2, 0.12, -2.0),
-      new THREE.Vector3(1.0, 0.2, -3.8),
-      new THREE.Vector3(4.5, 0.3, -3.5),
+      new THREE.Vector3(-1.5, 0.12, 1.25),
+      new THREE.Vector3(1.2, 0.12, -2.0),
+      new THREE.Vector3(4.5, 0.25, -4.2),
     ];
     const line3 = [
-      new THREE.Vector3(-0.5, 0.12, 1.5),
-      new THREE.Vector3(-1.2, 0.12, 3.8),
-      new THREE.Vector3(-5.5, 0.2, 3.8),
+      new THREE.Vector3(-1.5, 0.12, 1.25),
+      new THREE.Vector3(-1.2, 0.12, 4.0),
+      new THREE.Vector3(-6.5, 0.2, 4.5),
     ];
 
     const mat = new THREE.LineBasicMaterial({
@@ -85,20 +78,17 @@ export const RoutePath: React.FC = () => {
 
   return (
     <group>
-      {/* Active Mission Route Line with Luminous Glow */}
       <primitive object={primaryLineObj} />
 
-      {/* Holographic Dash Markers along active route */}
       {drawProgress > 0.2 && (
-        <group position={[1.2, 0.14, 1.5]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0.6]}>
-            <planeGeometry args={[0.08, 0.4]} />
+        <group position={[-0.6, 0.14, 0.9]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0.5]}>
+            <planeGeometry args={[0.08, 0.35]} />
             <meshBasicMaterial color={TERRAIN_COLORS.highlight} transparent opacity={0.7} />
           </mesh>
         </group>
       )}
 
-      {/* Operations Multi-Agent Routes (Visible in Scene 4 & 5) */}
       {activeScene >= 4 && (
         <group>
           {secondaryLines.map((lineObj, idx) => (

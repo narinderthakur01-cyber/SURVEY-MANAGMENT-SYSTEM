@@ -48,107 +48,110 @@ export const SupervisorDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+      {/* 1. Supervisor Welcome Banner */}
+      <div className="terrain-card rounded-2xl p-6 border border-[#2C3E34]/60">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200 mb-2">
-              Supervisor Portal
-            </span>
-            <h1 className="text-xl font-bold text-slate-900">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[#5BA4A8]/20 text-[#5BA4A8] border border-[#5BA4A8]/40 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5BA4A8]" />
+              <span>Supervisor Coordination Console</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#F4F1EA] tracking-tight">
               Welcome back, {user?.full_name}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Field Team Coordination &bull; Authorized Teams & Workers Only
+            <p className="text-xs font-mono text-[#A7B5AB] mt-1">
+              Field Team Leadership &bull; Authorized Teams & Personnel
             </p>
           </div>
-          <div className="flex items-center space-x-2 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#A7B5AB] bg-[#14201C]/80 border border-[#2C3E34] px-3.5 py-2 rounded-xl">
             <span>Role:</span>
-            <span className="font-bold text-sky-700">SUPERVISOR</span>
+            <span className="font-bold text-[#5BA4A8]">SUPERVISOR</span>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+        <div className="rounded-xl bg-rose-950/40 border border-rose-800/60 p-4 text-xs font-mono text-rose-300 flex items-center space-x-2.5 backdrop-blur-sm">
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Metrics Row */}
+      {/* 2. Key Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
-          <div className="p-3 bg-sky-50 text-sky-600 rounded-lg">
-            <Shield className="w-6 h-6" />
+        <div className="terrain-card p-5 rounded-xl flex items-center space-x-4 border border-[#2C3E34]/60">
+          <div className="p-3 bg-[#14201C] text-[#5BA4A8] rounded-xl border border-[#2C3E34]">
+            <Shield className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Authorized Teams</div>
-            <div className="text-2xl font-bold text-slate-900 mt-0.5">
-              {loading ? <Loader2 className="w-5 h-5 animate-spin text-slate-400" /> : teams.length}
+            <div className="text-[11px] font-mono uppercase tracking-wider text-[#A7B5AB]">Authorized Units</div>
+            <div className="text-2xl font-bold font-mono text-[#F4F1EA] mt-0.5">
+              {loading ? <Loader2 className="w-5 h-5 animate-spin text-[#A7B5AB]" /> : teams.length}
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
-            <Users className="w-6 h-6" />
+        <div className="terrain-card p-5 rounded-xl flex items-center space-x-4 border border-[#2C3E34]/60">
+          <div className="p-3 bg-[#14201C] text-[#BCE378] rounded-xl border border-[#2C3E34]">
+            <Users className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Assigned Field Workers</div>
-            <div className="text-2xl font-bold text-slate-900 mt-0.5">
-              {loading ? <Loader2 className="w-5 h-5 animate-spin text-slate-400" /> : totalWorkers}
+            <div className="text-[11px] font-mono uppercase tracking-wider text-[#A7B5AB]">Assigned Personnel</div>
+            <div className="text-2xl font-bold font-mono text-[#BCE378] mt-0.5">
+              {loading ? <Loader2 className="w-5 h-5 animate-spin text-[#A7B5AB]" /> : totalWorkers}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Teams Grid */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-        <h2 className="text-sm font-bold text-slate-900 mb-1">Supervised Field Teams</h2>
-        <p className="text-xs text-slate-500 mb-5">
-          Backend authorization ensures you only view teams specifically assigned to your supervisor account.
-        </p>
+      {/* 3. Teams List */}
+      <div className="terrain-card rounded-2xl border border-[#2C3E34]/60 p-6 shadow-xl">
+        <div className="mb-5">
+          <h2 className="text-sm font-bold font-mono text-[#F4F1EA]">Supervised Field Units</h2>
+          <p className="text-xs font-mono text-[#A7B5AB] mt-0.5">
+            Scoped access to your authorized teams and field personnel.
+          </p>
+        </div>
 
         {loading ? (
-          <div className="py-12 flex flex-col items-center justify-center text-slate-400 text-xs">
-            <Loader2 className="w-6 h-6 animate-spin text-sky-600 mb-2" />
+          <div className="py-12 flex flex-col items-center justify-center text-[#A7B5AB] text-xs font-mono">
+            <Loader2 className="w-6 h-6 animate-spin text-[#5BA4A8] mb-2" />
             Loading assigned teams...
           </div>
         ) : teams.length === 0 ? (
-          <div className="py-8 text-center text-slate-500 text-xs bg-slate-50 rounded-lg border border-dashed border-slate-300">
-            No active teams assigned to your supervisor profile yet. Contact an administrator to assign teams.
+          <div className="py-8 text-center text-[#A7B5AB] text-xs font-mono bg-[#14201C]/60 rounded-xl border border-dashed border-[#2C3E34]">
+            No active teams assigned to your supervisor profile yet.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {teams.map((team) => (
-              <div key={team.id} className="border border-slate-200 rounded-xl p-5 bg-slate-50/50 flex flex-col justify-between">
+              <div key={team.id} className="border border-[#2C3E34]/60 rounded-xl p-5 bg-[#14201C]/70 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-bold text-sm text-slate-900">{team.name}</h3>
-                    <span className="inline-flex items-center text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                    <h3 className="font-bold text-sm font-mono text-[#F4F1EA]">{team.name}</h3>
+                    <span className="inline-flex items-center text-[10px] font-mono font-semibold text-[#3EB870] bg-[#3EB870]/20 border border-[#3EB870]/30 px-2 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3 h-3 mr-1" />
                       Active
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mb-4">{team.description || 'No description provided.'}</p>
+                  <p className="text-xs font-mono text-[#A7B5AB] mb-4">{team.description || 'No operational notes provided.'}</p>
                 </div>
 
-                <div className="border-t border-slate-200 pt-3">
-                  <div className="text-[11px] font-semibold text-slate-600 mb-2">
+                <div className="border-t border-[#2C3E34]/60 pt-3">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#A7B5AB] mb-2">
                     Team Members ({team.members?.length || 0})
                   </div>
                   {team.members && team.members.length > 0 ? (
                     <ul className="space-y-1.5">
                       {team.members.map((m) => (
-                        <li key={m.id} className="text-xs text-slate-700 flex justify-between items-center bg-white p-2 rounded border border-slate-200/80">
+                        <li key={m.id} className="text-xs font-mono text-[#F4F1EA] flex justify-between items-center bg-[#101916] p-2.5 rounded-lg border border-[#2C3E34]/60">
                           <span className="font-medium">{m.user?.full_name || 'Worker'}</span>
-                          <span className="text-slate-400 text-[10px]">{m.user?.email}</span>
+                          <span className="text-[#6F8276] text-[10px]">{m.user?.email}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-[11px] text-slate-400 italic">No workers assigned to this team yet.</p>
+                    <p className="text-[11px] font-mono text-[#6F8276] italic">No workers assigned to this team yet.</p>
                   )}
                 </div>
               </div>

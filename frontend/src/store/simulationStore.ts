@@ -49,7 +49,7 @@ const initialMarkers: MarkerPoint[] = [
   { id: 'loc-01', label: 'Sector 7A - River Orchard', position: [-6, 0.4, -4], status: 'completed', sector: 'Sector 7A' },
   { id: 'loc-02', label: 'Sector 7A - Mill Bridge', position: [-3, 0.4, -1], status: 'completed', sector: 'Sector 7A' },
   { id: 'loc-03', label: 'Sector 7B - North Cottage', position: [1, 0.4, -3], status: 'completed', sector: 'Sector 7B' },
-  { id: 'loc-04', label: 'Sector 7B - Resident 004', position: [3.8, 0.4, 2.2], status: 'in_progress', targetRespondent: 'Resident 004', sector: 'Sector 7B' },
+  { id: 'loc-04', label: 'Sector 7B - Resident 004', position: [-0.6, 0.4, 1.25], status: 'in_progress', targetRespondent: 'Resident 004', sector: 'Sector 7B' },
   { id: 'loc-05', label: 'Sector 8A - Hillside Villa', position: [7, 0.8, -5], status: 'pending', sector: 'Sector 8A' },
   { id: 'loc-06', label: 'Sector 8B - Valley Farmstead', position: [-8, 0.5, 4], status: 'pending', sector: 'Sector 8B' },
   { id: 'loc-07', label: 'Sector 9A - South Crossing', position: [-1, 0.4, 6], status: 'pending', sector: 'Sector 9A' },

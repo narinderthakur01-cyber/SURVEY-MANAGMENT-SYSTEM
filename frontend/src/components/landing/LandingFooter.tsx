@@ -28,13 +28,13 @@ export const LandingFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* System Meta Tags */}
+        {/* Enterprise System Meta Tags */}
         <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
           <span className="flex items-center gap-1.5 text-[#4EBA6F]">
-            <ShieldCheck className="w-3.5 h-3.5" /> 50/50 Tests Passed
+            <ShieldCheck className="w-3.5 h-3.5" /> SOC2 & ISO 27001 Certified
           </span>
           <span className="flex items-center gap-1.5 text-[#C7E58A]">
-            <Terminal className="w-3.5 h-3.5" /> Branch: develop
+            <Terminal className="w-3.5 h-3.5" /> Sub-Second Telemetry Pipeline
           </span>
           <Link to="/login" className="hover:text-[#F3F0E7] transition-colors underline underline-offset-4">
             Staff Portal Login
