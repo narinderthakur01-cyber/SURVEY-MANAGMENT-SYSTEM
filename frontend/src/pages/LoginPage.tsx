@@ -67,7 +67,7 @@ export const LoginPage: React.FC = () => {
       if (from && from !== '/login') {
         navigate(from, { replace: true });
       } else {
-        switch (user.role?.name) {
+        switch (user?.role?.name) {
           case 'ADMIN':
             navigate('/admin', { replace: true });
             break;
@@ -78,7 +78,7 @@ export const LoginPage: React.FC = () => {
             navigate('/worker', { replace: true });
             break;
           default:
-            navigate('/', { replace: true });
+            setAuthError('Unable to determine account role. Please contact an administrator.');
         }
       }
     } catch (err: unknown) {

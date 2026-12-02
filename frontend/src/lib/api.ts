@@ -1,7 +1,14 @@
 /// <reference types="vite/client" />
 import { TokenResponse } from '../types/auth';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+function resolveApiBaseUrl(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '/api/v1';
+  if (raw.endsWith('/api/v1')) return raw;
+  return `${raw}/api/v1`;
+}
+
+const BASE_URL = resolveApiBaseUrl();
 
 let isRefreshing = false;
 let failedQueue: Array<{
@@ -110,11 +117,17 @@ export async function apiRequest<T>(
 
   // Parse response
   let data: unknown;
-  const contentType = response.headers.get('content-type');
-  if (contentType && contentType.includes('application/json')) {
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
     data = await response.json();
   } else {
     data = await response.text();
+    if (response.ok && contentType.includes('text/html')) {
+      throw new ApiClientError(
+        502,
+        'API request returned HTML instead of JSON. Verify VITE_API_BASE_URL points to the backend API.'
+      );
+    }
   }
 
   if (!response.ok) {

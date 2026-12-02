@@ -65,3 +65,32 @@ def test_alembic_env_uses_settings_database_url_directly():
     assert "settings.DATABASE_URL" in src
     assert "create_engine(" in src
     assert "engine_from_config" not in src
+
+
+def test_auth_login_refresh_and_me_contract_include_user_role():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    for email, pwd, expected_role in [
+        ("admin@survey.org", "ChangeThisPassword123!", "ADMIN"),
+        ("supervisor@survey.org", "Supervisor123!", "SUPERVISOR"),
+        ("worker@survey.org", "Worker123!", "WORKER"),
+    ]:
+        login_res = client.post("/api/v1/auth/login", json={"email": email, "password": pwd})
+        assert login_res.status_code == 200, login_res.text
+        body = login_res.json()
+        assert body["access_token"]
+        assert body["refresh_token"]
+        assert body["user"]["role"]["name"] == expected_role
+
+        me_res = client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {body['access_token']}"},
+        )
+        assert me_res.status_code == 200
+        assert me_res.json()["role"]["name"] == expected_role
+
+        ref_res = client.post("/api/v1/auth/refresh", json={"refresh_token": body["refresh_token"]})
+        assert ref_res.status_code == 200
+        assert ref_res.json()["user"]["role"]["name"] == expected_role
