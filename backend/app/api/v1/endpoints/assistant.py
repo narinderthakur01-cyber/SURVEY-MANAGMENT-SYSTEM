@@ -19,6 +19,7 @@ class AssistantAskRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
     conversation_id: uuid.UUID | None = None
     current_route: str | None = None
+    preferred_language: str | None = None
 
 
 class AssistantEscalateRequest(BaseModel):
@@ -102,6 +103,7 @@ def ask_assistant(
             message=req.message,
             conversation_id=req.conversation_id,
             current_route=req.current_route,
+            preferred_language=req.preferred_language,
         )
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
@@ -122,6 +124,7 @@ def ask_assistant(
             "created_at": msg.created_at.isoformat(),
         },
         "suggest_escalation": result["suggest_escalation"],
+        "language": result.get("language", "en"),
     }
 
 

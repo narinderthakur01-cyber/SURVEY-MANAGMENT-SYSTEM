@@ -3,7 +3,7 @@
  * Opt-in by default, unlocked only after user interaction, and persisted in localStorage.
  */
 
-export type SoundCue = 'click' | 'confirm' | 'toggle' | 'notify' | 'error';
+export type SoundCue = 'click' | 'confirm' | 'toggle' | 'notify' | 'error' | 'robot_wake';
 
 const SOUND_ENABLED_KEY = 'terrain_sound_enabled';
 const SOUND_VOLUME_KEY = 'terrain_sound_volume';
@@ -135,6 +135,14 @@ class SoundManager {
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
       osc.start(now);
       osc.stop(now + 0.23);
+    } else if (cue === 'robot_wake') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(392.0, now);
+      osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.09);
+      gain.gain.setValueAtTime(peak * 0.75, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      osc.start(now);
+      osc.stop(now + 0.17);
     } else if (cue === 'error') {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(240, now);

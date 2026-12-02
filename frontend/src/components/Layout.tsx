@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { soundManager } from '../lib/soundManager';
@@ -16,6 +16,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Globe,
   Radio,
   Briefcase,
@@ -38,16 +39,29 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+const SIDEBAR_STORAGE_KEY = 'terrain_sidebar_collapsed';
+
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, logout } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+  });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [soundEnabled, setSoundEnabled] = useState(() => soundManager.isEnabled());
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(isSidebarCollapsed));
+    }
+  }, [isSidebarCollapsed]);
 
   useEffect(() => {
     return soundManager.subscribe(() => setSoundEnabled(soundManager.isEnabled()));
@@ -86,7 +100,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const getRoleBadge = (roleName?: string) => {
     switch (roleName) {
       case 'ADMIN':
-        return 'bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary)] border-[var(--color-border-highlight)]';
+        return 'bg-[var(--color-accent-primary-soft)] text-[var(--color-text-primary)] border-[var(--color-border-default)]';
       case 'SUPERVISOR':
         return 'bg-[var(--status-info-bg)] text-[var(--status-info)] border-[var(--status-info-border)]';
       case 'WORKER':
@@ -109,13 +123,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     }[] = [];
 
     sections.push({
-      items: [
-        {
-          label: 'Overview',
-          to: getDashboardLink(),
-          icon: Compass,
-        },
-      ],
+      items: [{ label: 'Overview', to: getDashboardLink(), icon: Compass }],
     });
 
     if (role === 'ADMIN' || role === 'SUPERVISOR') {
@@ -150,11 +158,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         },
       ];
       if (role === 'ADMIN') {
-        workforceItems.unshift({
-          label: 'Staff & Teams',
-          to: '/admin',
-          icon: Users,
-        });
+        workforceItems.unshift({ label: 'Staff & Teams', to: '/admin', icon: Users });
       }
       sections.push({ title: 'Workforce', items: workforceItems });
 
@@ -191,9 +195,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       title: 'Workspace',
       items: [
         { label: 'Notifications', to: '/notifications', icon: Bell },
-        ...(role !== 'ADMIN'
-          ? [{ label: 'Support Tickets', to: '/support', icon: LifeBuoy }]
-          : []),
+        ...(role !== 'ADMIN' ? [{ label: 'Support Tickets', to: '/support', icon: LifeBuoy }] : []),
       ],
     });
 
@@ -214,7 +216,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     });
     list.push({
       id: 'nav-landing',
-      label: '3D Field Overview (Landing)',
+      label: 'Exhibition & 3D Field Overview',
       section: 'Navigation',
       to: '/',
     });
@@ -239,15 +241,19 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     return 'Operations Console';
   };
 
+  const toggleGroup = (title: string) => {
+    setCollapsedGroups((prev) => ({ ...prev, [title]: !prev[title] }));
+  };
+
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-[var(--color-bg-base)] text-[var(--color-text-primary)] flex flex-col md:flex-row antialiased selection:bg-[var(--color-accent-primary)] selection:text-[var(--color-accent-primary-contrast)] relative">
-      {/* Layer 1: Architectural Cartography Background */}
+      {/* Layer 1: Visible Living Topography Background */}
       <TerrainAtmosphere subtle />
 
       {/* Mobile Top Header */}
       <div className="md:hidden bg-[var(--surface-base)] backdrop-blur-md border-b border-[var(--color-border-subtle)] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
         <Link to="/" className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-highlight)] flex items-center justify-center text-[var(--color-accent-primary)]">
+          <div className="w-8 h-8 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] flex items-center justify-center text-[var(--color-text-primary)]">
             <Compass className="w-4 h-4" />
           </div>
           <span className="font-terrain-mono font-bold text-sm tracking-widest text-[var(--color-text-primary)]">
@@ -285,7 +291,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         />
       )}
 
-      {/* Viewport-Locked Sidebar Navigation */}
+      {/* Viewport-Locked Sidebar Navigation (21st.dev sidebar-001 inspired) */}
       <aside
         className={`fixed md:static inset-y-0 left-0 md:h-screen shrink-0 z-40 flex flex-col justify-between bg-[var(--surface-base)] backdrop-blur-xl border-r border-[var(--color-border-subtle)] transition-[width,transform] duration-200 ${
           isSidebarCollapsed ? 'md:w-[74px]' : 'md:w-64'
@@ -297,21 +303,21 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--color-border-subtle)] shrink-0 relative">
           {!isSidebarCollapsed ? (
             <Link to="/" className="flex items-center space-x-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-[var(--color-bg-surface)] border border-[var(--color-border-highlight)] flex items-center justify-center text-[var(--color-accent-primary)] transition-transform group-hover:scale-105">
+              <div className="w-9 h-9 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] flex items-center justify-center text-[var(--color-text-primary)] transition-transform group-hover:scale-105">
                 <Compass className="w-5 h-5" />
               </div>
               <div className="flex flex-col">
                 <span className="font-terrain-mono font-bold text-sm tracking-widest text-[var(--color-text-primary)] leading-tight">
                   TERRAIN
                 </span>
-                <span className="text-[10px] font-terrain-mono text-[var(--color-accent-primary)] tracking-wider uppercase">
-                  Field Operations
+                <span className="text-[10px] font-terrain-mono text-[var(--color-text-tertiary)] tracking-wider uppercase">
+                  Carbon &amp; Chalk
                 </span>
               </div>
             </Link>
           ) : (
             <Link to="/" className="flex items-center justify-center w-full" title="TERRAIN Home">
-              <div className="w-9 h-9 rounded-xl bg-[var(--color-bg-surface)] border border-[var(--color-border-highlight)] flex items-center justify-center text-[var(--color-accent-primary)]">
+              <div className="w-9 h-9 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] flex items-center justify-center text-[var(--color-text-primary)]">
                 <Compass className="w-5 h-5" />
               </div>
             </Link>
@@ -330,96 +336,181 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {isSidebarCollapsed ? (
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--color-accent-primary)]" />
+              <ChevronRight className="w-3.5 h-3.5" />
             ) : (
               <ChevronLeft className="w-3.5 h-3.5" />
             )}
           </button>
         </div>
 
-        {/* Independently Scrollable Navigation */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-4">
-          {navSections.map((section, sIdx) => (
-            <div key={sIdx} className="space-y-1">
-              {section.title && !isSidebarCollapsed && (
-                <div className="px-3 py-1 text-[10px] font-terrain-mono uppercase tracking-wider text-[var(--color-text-tertiary)]">
-                  {section.title}
-                </div>
-              )}
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = location.pathname === item.to;
-
-                return (
-                  <Link
-                    key={`${item.to}-${item.label}`}
-                    to={item.to}
-                    onClick={() => {
-                      soundManager.play('click');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`relative flex items-center gap-3 px-3 py-2 rounded-xl font-terrain-mono text-xs transition-colors ${
-                      isActive
-                        ? 'text-[var(--color-accent-primary)] font-semibold'
-                        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]'
-                    } ${isSidebarCollapsed ? 'justify-center px-0' : ''}`}
-                    title={isSidebarCollapsed ? item.label : undefined}
+        {/* Independently Scrollable Navigation with Collapsible Nested Groups */}
+        <nav className="flex-1 overflow-y-auto p-3 space-y-3">
+          {navSections.map((section, sIdx) => {
+            const isGroupCollapsed = section.title ? Boolean(collapsedGroups[section.title]) : false;
+            return (
+              <div key={sIdx} className="space-y-1">
+                {section.title && !isSidebarCollapsed && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(section.title!)}
+                    className="w-full flex items-center justify-between px-3 py-1 text-[10px] font-terrain-mono uppercase tracking-wider text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] transition-colors"
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="terrainActiveNav"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[var(--color-accent-primary-soft)] border border-[var(--color-border-highlight)] -z-10"
-                      />
-                    )}
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-[var(--color-accent-primary)]' : 'text-[var(--color-text-secondary)]'
+                    <span>{section.title}</span>
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform duration-200 ${
+                        isGroupCollapsed ? '-rotate-90' : ''
                       }`}
                     />
-                    {!isSidebarCollapsed && <span className="truncate flex-1">{item.label}</span>}
-                    {!isSidebarCollapsed && item.badge && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--status-success-bg)] text-[var(--status-success)] border border-[var(--status-success-border)] font-terrain-mono">
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+                  </button>
+                )}
+
+                <AnimatePresence initial={false}>
+                  {!isGroupCollapsed && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-0.5 overflow-hidden"
+                    >
+                      {section.items.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = location.pathname === item.to;
+
+                        return (
+                          <Link
+                            key={`${item.to}-${item.label}`}
+                            to={item.to}
+                            onClick={() => {
+                              soundManager.play('click');
+                              setIsMobileMenuOpen(false);
+                            }}
+                            className={`relative flex items-center gap-3 px-3 py-2 rounded-lg font-terrain-mono text-xs transition-colors ${
+                              isActive
+                                ? 'text-[var(--color-text-primary)] font-semibold'
+                                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]'
+                            } ${isSidebarCollapsed ? 'justify-center px-0' : ''}`}
+                            title={isSidebarCollapsed ? item.label : undefined}
+                          >
+                            {isActive && (
+                              <motion.span
+                                layoutId="terrainActiveNav"
+                                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                                className="absolute inset-0 rounded-lg bg-[var(--color-accent-primary-soft)] border border-[var(--color-border-highlight)] -z-10"
+                              >
+                                <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[var(--color-accent-primary)]" />
+                              </motion.span>
+                            )}
+                            <Icon
+                              className={`w-4 h-4 shrink-0 ${
+                                isActive
+                                  ? 'text-[var(--color-text-primary)]'
+                                  : 'text-[var(--color-text-tertiary)]'
+                              }`}
+                            />
+                            {!isSidebarCollapsed && (
+                              <motion.span
+                                initial={{ opacity: 0, x: -4 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                className="truncate flex-1"
+                              >
+                                {item.label}
+                              </motion.span>
+                            )}
+                            {!isSidebarCollapsed && item.badge && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--status-success-bg)] text-[var(--status-success)] border border-[var(--status-success-border)] font-terrain-mono">
+                                {item.badge}
+                              </span>
+                            )}
+                          </Link>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
 
           <div className="pt-2 border-t border-[var(--color-border-subtle)]">
             <Link
               to="/"
               onClick={() => soundManager.play('click')}
-              className={`flex items-center gap-3 px-3 py-2 rounded-xl font-terrain-mono text-xs text-[var(--color-accent-secondary)] hover:bg-[var(--color-bg-subtle)] transition-colors ${
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg font-terrain-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)] transition-colors ${
                 isSidebarCollapsed ? 'justify-center px-0' : ''
               }`}
-              title="Return to 3D Field Environment"
+              title="Return to Exhibition & 3D View"
             >
               <Globe className="w-4 h-4 shrink-0" />
-              {!isSidebarCollapsed && <span className="truncate">3D Field View</span>}
+              {!isSidebarCollapsed && <span className="truncate">Exhibition &amp; 3D</span>}
             </Link>
           </div>
         </nav>
 
-        {/* Pinned User Profile & Sign Out Footer */}
-        <div className="p-3 border-t border-[var(--color-border-subtle)] bg-[var(--surface-base)] shrink-0">
+        {/* Pinned User Profile Footer with Dropdown */}
+        <div className="p-3 border-t border-[var(--color-border-subtle)] bg-[var(--surface-base)] shrink-0 relative">
+          <AnimatePresence>
+            {isProfileMenuOpen && !isSidebarCollapsed && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                className="absolute bottom-full left-3 right-3 mb-2 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] shadow-xl p-1.5 space-y-1 z-50"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate('/notifications');
+                    setIsProfileMenuOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-terrain-mono text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]"
+                >
+                  Notifications
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate(user?.role?.name === 'ADMIN' ? '/admin/support' : '/support');
+                    setIsProfileMenuOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-terrain-mono text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]"
+                >
+                  Support Tickets
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-terrain-mono text-[var(--status-error)] hover:bg-[var(--status-error-bg)]"
+                >
+                  Sign Out
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div className={`flex items-center gap-2.5 ${isSidebarCollapsed ? 'justify-center' : ''}`}>
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] flex items-center justify-center shrink-0">
-              <UserIcon className="w-4 h-4 text-[var(--color-accent-primary)]" />
-            </div>
+            <button
+              type="button"
+              onClick={() => !isSidebarCollapsed && setIsProfileMenuOpen((p) => !p)}
+              className="w-8 h-8 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] flex items-center justify-center shrink-0 hover:border-[var(--color-accent-primary)] transition-colors"
+              title="Profile Menu"
+            >
+              <UserIcon className="w-4 h-4 text-[var(--color-text-primary)]" />
+            </button>
 
             {!isSidebarCollapsed && (
-              <div className="truncate flex-1">
+              <button
+                type="button"
+                onClick={() => setIsProfileMenuOpen((p) => !p)}
+                className="truncate flex-1 text-left"
+              >
                 <div className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
                   {user?.full_name || 'Operator'}
                 </div>
-                <div className="text-[10px] font-terrain-mono text-[var(--color-text-secondary)] truncate">
+                <div className="text-[10px] font-terrain-mono text-[var(--color-text-tertiary)] truncate">
                   {user?.email}
                 </div>
-              </div>
+              </button>
             )}
 
             <button
@@ -450,11 +541,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         </div>
       </aside>
 
-      {/* Main Workspace & Content Surface (no relative z-10 trap so z-50 modals stay on top) */}
+      {/* Main Workspace & Content Surface (no relative z-10 trap, no Lenis inside dashboard) */}
       <div className="flex-1 flex flex-col min-w-0 md:h-screen md:overflow-y-auto">
         <header className="h-16 bg-[var(--surface-base)] backdrop-blur-md border-b border-[var(--color-border-subtle)] px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-xs font-terrain-mono text-[var(--color-accent-primary)] uppercase tracking-wider hidden sm:inline">
+            <span className="text-xs font-terrain-mono text-[var(--color-text-tertiary)] uppercase tracking-wider hidden sm:inline">
               Workspace &gt;
             </span>
             <h1 className="text-sm sm:text-base font-semibold text-[var(--color-text-primary)] tracking-tight truncate">
@@ -483,9 +574,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 toggleTheme();
                 soundManager.play('toggle');
               }}
-              className="hidden md:flex p-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors"
-              title={theme === 'dark' ? 'Switch to Light Paper Mode' : 'Switch to Dark Mineral Mode'}
-              aria-label={theme === 'dark' ? 'Switch to Light Paper Mode' : 'Switch to Dark Mineral Mode'}
+              className="hidden md:flex p-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+              title={theme === 'dark' ? 'Switch to Chalk Light Mode' : 'Switch to Carbon Dark Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Chalk Light Mode' : 'Switch to Carbon Dark Mode'}
             >
               {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
@@ -493,7 +584,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <button
               type="button"
               onClick={() => soundManager.toggle()}
-              className="p-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors"
+              className="p-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
               title={soundEnabled ? 'Mute UI Sounds' : 'Enable Subtle UI Sounds'}
               aria-label={soundEnabled ? 'Mute UI Sounds' : 'Enable Subtle UI Sounds'}
             >
@@ -502,20 +593,20 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <Link
               to="/"
-              className="px-3 py-1.5 rounded-lg text-xs font-terrain-mono bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary)] border border-[var(--color-border-highlight)] hover:opacity-90 transition-opacity flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg text-xs font-terrain-mono bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] border border-[var(--color-border-default)] hover:border-[var(--color-accent-primary)] transition-colors flex items-center gap-1.5"
             >
               <Globe className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">3D View</span>
+              <span className="hidden sm:inline">Exhibition</span>
             </Link>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto relative z-10">
           {children}
         </main>
 
-        <footer className="bg-[var(--surface-base)] border-t border-[var(--color-border-subtle)] py-3 px-6 text-center text-xs font-terrain-mono text-[var(--color-text-secondary)] shrink-0">
-          <span>TERRAIN &bull; Geospatial Survey Operations &amp; Telemetry &bull; v2.5.0</span>
+        <footer className="bg-[var(--surface-base)] border-t border-[var(--color-border-subtle)] py-3 px-6 text-center text-xs font-terrain-mono text-[var(--color-text-tertiary)] shrink-0">
+          <span>TERRAIN &bull; Carbon &amp; Chalk Geospatial Operations &bull; v2.6.0</span>
         </footer>
       </div>
 

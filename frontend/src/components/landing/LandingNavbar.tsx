@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Compass,
   Volume2,
@@ -12,13 +13,22 @@ import {
   X,
   Sun,
   Moon,
+  Sparkles,
 } from 'lucide-react';
 import { useSimulationStore } from '../../store/simulationStore';
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { soundManager } from '../../lib/soundManager';
 
-export const LandingNavbar: React.FC = () => {
+interface LandingNavbarProps {
+  onOpenExhibition?: () => void;
+}
+
+/**
+ * Scroll-responsive Floating Navbar (21st.dev Floating/Resizable Navbar pattern)
+ * with Motion active-section pill indicator and Carbon & Chalk styling.
+ */
+export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenExhibition }) => {
   const {
     isReducedMotion,
     toggleReducedMotion,
@@ -29,10 +39,17 @@ export const LandingNavbar: React.FC = () => {
   const { theme, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(() => soundManager.isEnabled());
 
   useEffect(() => {
     return soundManager.subscribe(() => setSoundEnabled(soundManager.isEnabled()));
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const handleDashboardRedirect = () => {
@@ -41,7 +58,6 @@ export const LandingNavbar: React.FC = () => {
       navigate('/login');
       return;
     }
-
     switch (user.role?.name) {
       case 'ADMIN':
         navigate('/admin');
@@ -77,30 +93,48 @@ export const LandingNavbar: React.FC = () => {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 md:px-8 py-3 sm:py-4 transition-all duration-300">
-        <div className="max-w-7xl mx-auto flex items-center justify-between terrain-panel rounded-2xl px-3 sm:px-5 py-2.5 sm:py-3 shadow-lg">
-          {/* Brand Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-[var(--color-bg-surface)] border border-[var(--color-border-highlight)] flex items-center justify-center text-[var(--color-accent-primary)] shrink-0">
-              <Compass className="w-4 sm:w-5 h-4 sm:h-5" />
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled ? 'px-4 sm:px-8 pt-2.5' : 'px-3 sm:px-6 md:px-8 pt-4'
+        }`}
+      >
+        <div
+          className={`mx-auto flex items-center justify-between terrain-panel rounded-xl transition-all duration-300 shadow-lg ${
+            scrolled ? 'max-w-5xl px-4 py-2' : 'max-w-7xl px-4 sm:px-5 py-3'
+          }`}
+        >
+          {/* Brand */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] flex items-center justify-center text-[var(--color-text-primary)]">
+              <Compass className="w-4 h-4" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-base sm:text-lg font-bold tracking-wider text-[var(--color-text-primary)]">
+              <div className="flex items-center gap-2">
+                <span className="text-sm sm:text-base font-bold tracking-widest text-[var(--color-text-primary)] font-terrain-mono">
                   TERRAIN
                 </span>
-                <span className="hidden md:inline-flex text-[10px] uppercase font-terrain-mono px-1.5 py-0.5 rounded bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary)] border border-[var(--color-border-highlight)]">
-                  Cartography Engine
+                <span className="hidden md:inline-flex text-[10px] uppercase font-terrain-mono px-1.5 py-0.5 rounded bg-[var(--color-accent-primary-soft)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)]">
+                  Carbon &amp; Chalk
                 </span>
               </div>
-              <p className="text-[9px] sm:text-[10px] text-[var(--color-text-tertiary)] font-terrain-mono tracking-widest hidden sm:block">
-                FIELD SURVEY &amp; TELEMETRY
-              </p>
             </div>
           </div>
 
-          {/* Desktop Scene Navigation */}
+          {/* Desktop Scene Navigation with Motion Active Pill */}
           <nav className="hidden lg:flex items-center gap-1">
+            {onOpenExhibition && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundManager.play('click');
+                  onOpenExhibition();
+                }}
+                className="px-3 py-1.5 rounded-lg text-xs font-terrain-mono text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] flex items-center gap-1 transition-colors"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>Exhibition</span>
+              </button>
+            )}
             {navItems.map((item) => {
               const isActive = activeScene === item.scene;
               return (
@@ -108,12 +142,19 @@ export const LandingNavbar: React.FC = () => {
                   key={item.scene}
                   type="button"
                   onClick={() => scrollToScene(item.scene)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  className={`relative px-3 py-1.5 rounded-lg text-xs font-terrain-mono transition-colors ${
                     isActive
-                      ? 'bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary)] border border-[var(--color-border-highlight)]'
-                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]'
+                      ? 'text-[var(--color-text-primary)] font-semibold'
+                      : 'text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="landingNavIndicator"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-[var(--color-accent-primary-soft)] border border-[var(--color-border-default)] -z-10"
+                    />
+                  )}
                   {item.label}
                 </button>
               );
@@ -128,11 +169,11 @@ export const LandingNavbar: React.FC = () => {
                 toggleTheme();
                 soundManager.play('toggle');
               }}
-              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-1.5 sm:p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] transition-colors"
+              title={theme === 'dark' ? 'Switch to Chalk light mode' : 'Switch to Carbon dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to Chalk light mode' : 'Switch to Carbon dark mode'}
+              className="p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] transition-colors"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
             <button
@@ -140,13 +181,9 @@ export const LandingNavbar: React.FC = () => {
               onClick={() => soundManager.toggle()}
               title={soundEnabled ? 'Mute UI sound' : 'Enable subtle UI sound'}
               aria-label={soundEnabled ? 'Mute UI sound' : 'Enable subtle UI sound'}
-              className="hidden sm:flex p-1.5 sm:p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] transition-colors"
+              className="hidden sm:flex p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] transition-colors"
             >
-              {soundEnabled ? (
-                <Volume2 className="w-4 h-4 text-[var(--color-accent-primary)]" />
-              ) : (
-                <VolumeX className="w-4 h-4" />
-              )}
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             </button>
 
             <button
@@ -157,23 +194,23 @@ export const LandingNavbar: React.FC = () => {
               }}
               title={isReducedMotion ? 'Enable motion' : 'Enable reduced motion mode'}
               aria-label={isReducedMotion ? 'Enable motion' : 'Enable reduced motion mode'}
-              className={`p-1.5 sm:p-2 rounded-lg border transition-colors ${
+              className={`p-2 rounded-lg border transition-colors ${
                 isReducedMotion
                   ? 'bg-[var(--status-warning-bg)] text-[var(--status-warning)] border-[var(--status-warning-border)]'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)]'
               }`}
             >
-              <Eye className="w-4 h-4" />
+              <Eye className="w-3.5 h-3.5" />
             </button>
 
             {isAuthenticated && user ? (
               <button
                 type="button"
                 onClick={handleDashboardRedirect}
-                className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-semibold terrain-btn-primary shrink-0"
+                className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs font-semibold terrain-btn-primary shrink-0"
               >
                 <User className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Launch Platform</span>
+                <span className="hidden sm:inline">Enter Platform</span>
                 <span className="sm:hidden">App</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
@@ -181,10 +218,10 @@ export const LandingNavbar: React.FC = () => {
               <Link
                 to="/login"
                 onClick={() => soundManager.play('click')}
-                className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-semibold terrain-btn-primary font-terrain-mono shrink-0"
+                className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs font-semibold terrain-btn-primary font-terrain-mono shrink-0"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Access Platform</span>
+                <span className="hidden sm:inline">Enter Platform</span>
                 <span className="sm:hidden">Sign In</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
@@ -193,9 +230,9 @@ export const LandingNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1.5 sm:p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)]"
-              title="Toggle Scene Navigation"
-              aria-label="Toggle Scene Navigation"
+              className="lg:hidden p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)]"
+              title="Toggle Navigation"
+              aria-label="Toggle Navigation"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -205,10 +242,23 @@ export const LandingNavbar: React.FC = () => {
 
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex flex-col justify-center px-6 bg-[var(--color-bg-base)]/95 backdrop-blur-xl animate-fadeInUp">
-          <div className="max-w-sm mx-auto w-full space-y-3 text-center">
-            <span className="text-xs font-terrain-mono text-[var(--color-accent-primary)] tracking-widest uppercase block mb-4">
-              // Section Navigation
+          <div className="max-w-sm mx-auto w-full space-y-2.5 text-center">
+            <span className="text-xs font-terrain-mono text-[var(--color-text-tertiary)] tracking-widest uppercase block mb-4">
+              // Product Chapters
             </span>
+            {onOpenExhibition && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenExhibition();
+                }}
+                className="w-full py-3 px-4 rounded-xl text-sm font-terrain-mono flex items-center justify-between border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)]"
+              >
+                <span>Replay Exhibition</span>
+                <span className="text-xs text-[var(--color-text-tertiary)]">00</span>
+              </button>
+            )}
             {navItems.map((item) => (
               <button
                 key={item.scene}
@@ -216,8 +266,8 @@ export const LandingNavbar: React.FC = () => {
                 onClick={() => scrollToScene(item.scene)}
                 className={`w-full py-3 px-4 rounded-xl text-sm font-terrain-mono flex items-center justify-between border transition-colors ${
                   activeScene === item.scene
-                    ? 'bg-[var(--color-accent-primary-soft)] text-[var(--color-accent-primary)] border-[var(--color-border-highlight)] font-bold'
-                    : 'bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] border-[var(--color-border-subtle)]'
+                    ? 'bg-[var(--color-accent-primary-soft)] text-[var(--color-text-primary)] border-[var(--color-border-highlight)] font-bold'
+                    : 'bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -227,7 +277,7 @@ export const LandingNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full mt-6 py-2.5 text-xs font-terrain-mono text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+              className="w-full mt-4 py-2.5 text-xs font-terrain-mono text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)]"
             >
               Close Menu
             </button>

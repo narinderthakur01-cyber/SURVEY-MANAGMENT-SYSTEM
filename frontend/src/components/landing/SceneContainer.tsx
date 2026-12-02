@@ -78,8 +78,8 @@ export const SceneContainer: React.FC = () => {
         <VillageScene />
       </div>
 
-      {/* Fixed Overlay Viewport for the Active Scene HUD */}
-      <div className="fixed inset-0 w-full h-full z-10 pointer-events-none">
+      {/* Fixed Overlay Viewport for the Active Scene HUD (stays legible over 3D diorama in both themes) */}
+      <div className="fixed inset-0 w-full h-full z-10 pointer-events-none" data-theme="dark">
         {/* Scene 1: The World */}
         <div
           className={`absolute inset-0 transition-all duration-700 ${

@@ -23,6 +23,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { TerrainAtmosphere } from '../components/background/TerrainAtmosphere';
+import { SplitText } from '../components/reactbits/SplitText';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address').min(1, 'Email is required'),
@@ -141,7 +142,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-terrain-serif text-[var(--color-text-primary)] mt-4 mb-1.5 tracking-tight">
-              Sign In to Your Workspace
+              <SplitText text="Sign In to Your Workspace" />
             </h1>
             <p className="text-xs text-[var(--color-text-secondary)] font-terrain-mono">
               Access live field tracking, survey instruments, and workforce coordination.

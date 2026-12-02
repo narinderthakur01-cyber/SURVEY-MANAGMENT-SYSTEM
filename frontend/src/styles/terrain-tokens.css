@@ -1,130 +1,137 @@
 /* ==========================================================================
-   TERRAIN 2.0 DESIGN SYSTEM — ARCHITECTURAL CARTOGRAPHY (MINERAL EDITION)
-   Supports light (Topographic Paper) & dark (Obsidian Mineral) themes.
+   TERRAIN 2.1 DESIGN SYSTEM — CARBON & CHALK (ARCHITECTURAL MONOCHROME)
+   Primary Palette:
+     Carbon:   #0C0C0C
+     Charcoal: #242424
+     Ash:      #777570
+     Stone:    #D6D3CB
+     Chalk:    #F4F2ED
    ========================================================================== */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* 1. Base Environment & Depth */
-  --color-bg-base: #111315;
-  --color-bg-subtle: #181B1E;
-  --color-bg-surface: #1C2024;
-  --color-bg-elevated: #23282D;
+  /* 1. Base Environment & Architectural Materials */
+  --color-bg-base: #0C0C0C;         /* Carbon */
+  --color-bg-subtle: #161616;       /* Deep Graphite */
+  --color-bg-surface: #1C1C1C;      /* Brushed Charcoal */
+  --color-bg-elevated: #242424;     /* Charcoal */
 
-  /* 2. Elevated Surfaces */
-  --surface-base: rgba(24, 27, 30, 0.94);
-  --surface-card: rgba(28, 32, 36, 0.95);
-  --surface-card-hover: #252A30;
-  --surface-input: #14171A;
+  /* 2. Elevated Surfaces (Translucent so Living Topography remains visible) */
+  --surface-base: rgba(18, 18, 18, 0.84);
+  --surface-card: rgba(26, 26, 26, 0.88);
+  --surface-card-hover: rgba(36, 36, 36, 0.94);
+  --surface-input: #141414;
 
-  /* 3. Borders & Separation */
-  --color-border-subtle: #2B3036;
-  --color-border-default: #394047;
-  --color-border-highlight: rgba(208, 139, 99, 0.55);
+  /* 3. Architectural Borders */
+  --color-border-subtle: rgba(214, 211, 203, 0.12);
+  --color-border-default: rgba(214, 211, 203, 0.22);
+  --color-border-highlight: rgba(244, 242, 237, 0.52);
 
-  /* 4. Typography */
-  --color-text-primary: #F0EDE7;
-  --color-text-secondary: #A6B0B8;
-  --color-text-tertiary: #7B858E;
+  /* 4. Monochromatic Typography */
+  --color-text-primary: #F4F2ED;    /* Chalk */
+  --color-text-secondary: #D6D3CB;  /* Stone */
+  --color-text-tertiary: #777570;   /* Ash */
 
-  /* 5. Brand & Mineral Accents */
-  --color-accent-primary: #D08B63;
-  --color-accent-primary-hover: #DF9E78;
-  --color-accent-primary-contrast: #111315;
-  --color-accent-primary-soft: rgba(208, 139, 99, 0.14);
+  /* 5. Monochromatic Primary & Supporting Accents */
+  --color-accent-primary: #F4F2ED;          /* Chalk CTA on Carbon */
+  --color-accent-primary-hover: #D6D3CB;    /* Stone Hover */
+  --color-accent-primary-contrast: #0C0C0C; /* Carbon Ink */
+  --color-accent-primary-soft: rgba(244, 242, 237, 0.1);
 
-  --color-accent-secondary: #62A8AC;
-  --color-accent-sandstone: #D4B483;
-  --color-accent-terracotta: #D08B63;
-  --color-accent-teal: #62A8AC;
-  --color-accent-lime: #D08B63; /* Mapped to primary mineral terracotta for legacy classes */
-  --color-accent-spruce: #2E4A4D;
+  --color-accent-secondary: #D6D3CB;        /* Stone */
+  --color-accent-sandstone: #D6D3CB;
+  --color-accent-terracotta: #F4F2ED;
+  --color-accent-teal: #D6D3CB;
+  --color-accent-lime: #F4F2ED;
+  --color-accent-spruce: #242424;
 
-  /* 6. Semantic Status System */
-  --status-success: #3EB870;
-  --status-success-bg: rgba(62, 184, 112, 0.14);
-  --status-success-border: rgba(62, 184, 112, 0.38);
+  /* 6. Semantic Status System (reserved strictly for telemetry/validation) */
+  --status-success: #4BA36E;
+  --status-success-bg: rgba(75, 163, 110, 0.14);
+  --status-success-border: rgba(75, 163, 110, 0.38);
 
-  --status-warning: #E59F3B;
-  --status-warning-bg: rgba(229, 159, 59, 0.14);
-  --status-warning-border: rgba(229, 159, 59, 0.38);
+  --status-warning: #C99642;
+  --status-warning-bg: rgba(201, 150, 66, 0.14);
+  --status-warning-border: rgba(201, 150, 66, 0.38);
 
-  --status-error: #E05D52;
-  --status-error-bg: rgba(224, 93, 82, 0.14);
-  --status-error-border: rgba(224, 93, 82, 0.38);
+  --status-error: #C85A53;
+  --status-error-bg: rgba(200, 90, 83, 0.14);
+  --status-error-border: rgba(200, 90, 83, 0.38);
 
-  --status-info: #62A8AC;
-  --status-info-bg: rgba(98, 168, 172, 0.14);
-  --status-info-border: rgba(98, 168, 172, 0.38);
+  --status-info: #A9B4B8;
+  --status-info-bg: rgba(169, 180, 184, 0.12);
+  --status-info-border: rgba(169, 180, 184, 0.34);
 
-  --terrain-grid-line: rgba(240, 237, 231, 0.04);
-  --terrain-contour-stroke: rgba(208, 139, 99, 0.11);
-  --terrain-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+  --terrain-grid-line: rgba(244, 242, 237, 0.055);
+  --terrain-contour-stroke: rgba(214, 211, 203, 0.18);
+  --terrain-contour-stroke-strong: rgba(244, 242, 237, 0.28);
+  --terrain-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.65);
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  /* 1. Base Environment & Depth */
-  --color-bg-base: #F5F3EE;
-  --color-bg-subtle: #EAE6DD;
-  --color-bg-surface: #FFFFFF;
-  --color-bg-elevated: #FFFFFF;
+  /* 1. Base Environment & Limestone / Chalk Materials */
+  --color-bg-base: #F4F2ED;         /* Chalk */
+  --color-bg-subtle: #EAE7DF;       /* Fine Limestone */
+  --color-bg-surface: #FFFFFF;      /* Matte Ceramic */
+  --color-bg-elevated: #FAF9F6;     /* Warm Paper */
 
   /* 2. Elevated Surfaces */
-  --surface-base: rgba(255, 255, 255, 0.94);
-  --surface-card: #FFFFFF;
-  --surface-card-hover: #FAF9F6;
+  --surface-base: rgba(244, 242, 237, 0.88);
+  --surface-card: rgba(255, 255, 255, 0.90);
+  --surface-card-hover: #FFFFFF;
   --surface-input: #FAF9F6;
 
-  /* 3. Borders & Separation */
-  --color-border-subtle: #E2DDD3;
-  --color-border-default: #CFC8BA;
-  --color-border-highlight: rgba(184, 93, 59, 0.55);
+  /* 3. Architectural Borders */
+  --color-border-subtle: #D6D3CB;   /* Stone */
+  --color-border-default: #B8B4AA;  /* Brushed Ash */
+  --color-border-highlight: #242424;
 
-  /* 4. Typography */
-  --color-text-primary: #181D20;
-  --color-text-secondary: #4D565C;
-  --color-text-tertiary: #737D84;
+  /* 4. Monochromatic Typography */
+  --color-text-primary: #0C0C0C;    /* Carbon */
+  --color-text-secondary: #242424;  /* Charcoal */
+  --color-text-tertiary: #777570;   /* Ash */
 
-  /* 5. Brand & Mineral Accents */
-  --color-accent-primary: #B85D3B;
-  --color-accent-primary-hover: #9E4B2C;
-  --color-accent-primary-contrast: #FFFFFF;
-  --color-accent-primary-soft: rgba(184, 93, 59, 0.11);
+  /* 5. Monochromatic Primary & Supporting Accents */
+  --color-accent-primary: #0C0C0C;          /* Carbon CTA on Chalk */
+  --color-accent-primary-hover: #242424;    /* Charcoal Hover */
+  --color-accent-primary-contrast: #F4F2ED; /* Chalk Ink */
+  --color-accent-primary-soft: rgba(12, 12, 12, 0.08);
 
-  --color-accent-secondary: #2D6A6E;
-  --color-accent-sandstone: #9B753D;
-  --color-accent-terracotta: #B85D3B;
-  --color-accent-teal: #2D6A6E;
-  --color-accent-lime: #B85D3B;
-  --color-accent-spruce: #2D6A6E;
+  --color-accent-secondary: #242424;
+  --color-accent-sandstone: #777570;
+  --color-accent-terracotta: #242424;
+  --color-accent-teal: #242424;
+  --color-accent-lime: #0C0C0C;
+  --color-accent-spruce: #242424;
 
   /* 6. Semantic Status System */
   --status-success: #1F7A47;
   --status-success-bg: rgba(31, 122, 71, 0.1);
   --status-success-border: rgba(31, 122, 71, 0.3);
 
-  --status-warning: #A66512;
-  --status-warning-bg: rgba(166, 101, 18, 0.1);
-  --status-warning-border: rgba(166, 101, 18, 0.3);
+  --status-warning: #996114;
+  --status-warning-bg: rgba(153, 97, 20, 0.1);
+  --status-warning-border: rgba(153, 97, 20, 0.3);
 
-  --status-error: #B9382E;
-  --status-error-bg: rgba(185, 56, 46, 0.1);
-  --status-error-border: rgba(185, 56, 46, 0.3);
+  --status-error: #B33932;
+  --status-error-bg: rgba(179, 57, 50, 0.1);
+  --status-error-border: rgba(179, 57, 50, 0.3);
 
-  --status-info: #2D6A6E;
-  --status-info-bg: rgba(45, 106, 110, 0.1);
-  --status-info-border: rgba(45, 106, 110, 0.3);
+  --status-info: #242424;
+  --status-info-bg: rgba(36, 36, 36, 0.08);
+  --status-info-border: rgba(36, 36, 36, 0.25);
 
-  --terrain-grid-line: rgba(24, 29, 32, 0.045);
-  --terrain-contour-stroke: rgba(184, 93, 59, 0.11);
-  --terrain-shadow: 0 10px 28px -8px rgba(24, 29, 32, 0.1);
+  --terrain-grid-line: rgba(12, 12, 12, 0.055);
+  --terrain-contour-stroke: rgba(36, 36, 36, 0.15);
+  --terrain-contour-stroke-strong: rgba(12, 12, 12, 0.25);
+  --terrain-shadow: 0 10px 28px -10px rgba(12, 12, 12, 0.12);
 }
 
-/* Lenis Smooth Scroll Configuration */
+/* Lenis Smooth Scroll Configuration (Public Experience Only) */
 html.lenis, html.lenis body {
   height: auto;
 }
@@ -145,22 +152,22 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-/* Typography Utilities */
+/* Editorial & Technical Typography */
 .font-terrain-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .font-terrain-serif {
   font-family: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
-/* Unified Surface Classes */
+/* Unified Architectural Surfaces */
 .terrain-panel {
   background: var(--surface-base);
   border: 1px solid var(--color-border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .terrain-card {
@@ -176,12 +183,12 @@ html.lenis, html.lenis body {
 }
 
 .terrain-card-elevated {
-  background: var(--surface-card);
+  background: var(--color-bg-surface);
   border: 1px solid var(--color-border-default);
   box-shadow: var(--terrain-shadow), 0 0 0 1px var(--color-border-subtle);
 }
 
-/* Interactive Components */
+/* Interactive Controls */
 .terrain-input {
   background: var(--surface-input);
   border: 1px solid var(--color-border-default);
@@ -205,7 +212,6 @@ html.lenis, html.lenis body {
   font-weight: 600;
   letter-spacing: 0.02em;
   transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
-  box-shadow: 0 2px 10px var(--color-accent-primary-soft);
 }
 
 .terrain-btn-primary:hover:not(:disabled) {
@@ -227,30 +233,44 @@ html.lenis, html.lenis body {
 .terrain-btn-secondary:hover:not(:disabled) {
   background: var(--surface-card-hover);
   border-color: var(--color-accent-primary);
-  color: var(--color-accent-primary);
 }
 
-/* Subtle HUD Accent Notch */
-.terrain-hud-border {
-  position: relative;
-}
-
-.terrain-hud-border::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 14px;
-  width: 24px;
-  height: 2px;
-  background-color: var(--color-accent-primary);
-}
-
-/* Architectural Cartography Grid Overlay */
+/* Architectural Cartography Grid */
 .terrain-grid-bg {
   background-image:
     linear-gradient(to right, var(--terrain-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--terrain-grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-size: 48px 48px;
+}
+
+/* Living Topography Animated Contour Drift */
+@keyframes contourDriftSlow {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 10px, 0) scale(1.015);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes contourDashFlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -120;
+  }
+}
+
+.animate-contour-drift {
+  animation: contourDriftSlow 18s ease-in-out infinite;
+}
+
+.animate-contour-dash {
+  animation: contourDashFlow 24s linear infinite;
 }
 
 @keyframes fadeInUp {

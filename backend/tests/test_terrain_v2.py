@@ -262,3 +262,57 @@ def test_sliding_window_rate_limiter_enforces_limit():
     with pytest.raises(HTTPException) as exc:
         limiter.check("login:10.0.0.1")
     assert exc.value.status_code == 429
+
+
+def test_multilingual_assistant_responses_and_scope():
+    admin_tok = _login("admin@survey.org", "ChangeThisPassword123!")["access_token"]
+
+    # English
+    en_res = client.post(
+        "/api/v1/assistant/ask",
+        json={"message": "How do I publish a survey?", "preferred_language": "en"},
+        headers=_auth_headers(admin_tok),
+    )
+    assert en_res.status_code == 200
+    assert en_res.json()["language"] == "en"
+    assert en_res.json()["reply"]["citations"]
+
+    # Hindi (Devanagari auto-detect)
+    hi_res = client.post(
+        "/api/v1/assistant/ask",
+        json={"message": "सर्वे कैसे बनाएं और पब्लिश करें?"},
+        headers=_auth_headers(admin_tok),
+    )
+    assert hi_res.status_code == 200
+    assert hi_res.json()["language"] == "hi"
+    assert "सर्वे" in hi_res.json()["reply"]["content"]
+
+    # Punjabi (Gurmukhi auto-detect)
+    pa_res = client.post(
+        "/api/v1/assistant/ask",
+        json={"message": "ਲਾਈਵ GPS ਟਰੈਕਿੰਗ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ?"},
+        headers=_auth_headers(admin_tok),
+    )
+    assert pa_res.status_code == 200
+    assert pa_res.json()["language"] == "pa"
+    assert "GPS" in pa_res.json()["reply"]["content"]
+
+    # Hinglish (Romanized detection)
+    hg_res = client.post(
+        "/api/v1/assistant/ask",
+        json={"message": "Survey draft publish kaise karein?"},
+        headers=_auth_headers(admin_tok),
+    )
+    assert hg_res.status_code == 200
+    assert hg_res.json()["language"] == "hinglish"
+    assert "Operations" in hg_res.json()["reply"]["content"]
+
+    # Out-of-scope rejection
+    oos_res = client.post(
+        "/api/v1/assistant/ask",
+        json={"message": "Explain Python inheritance"},
+        headers=_auth_headers(admin_tok),
+    )
+    assert oos_res.status_code == 200
+    assert oos_res.json()["suggest_escalation"] is True
+    assert "TERRAIN" in oos_res.json()["reply"]["content"]

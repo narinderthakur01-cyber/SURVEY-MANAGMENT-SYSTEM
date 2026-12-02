@@ -15,39 +15,62 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Light-mode safety bridge for legacy mineral-spruce utility classes */
-[data-theme="light"] .bg-\[\#0C1311\],
-[data-theme="light"] .bg-\[\#101916\],
-[data-theme="light"] .bg-\[\#14201C\],
-[data-theme="light"] .bg-\[\#17241F\] {
-  background-color: var(--color-bg-surface) !important;
+/* ==========================================================================
+   Carbon & Chalk compatibility bridge for legacy dashboard/landing classes
+   Ensures zero leftover green/copper/obsidian-spruce branding in dark or light.
+   ========================================================================== */
+.bg-\[\#0C1311\],
+.bg-\[\#101916\],
+.bg-\[\#14201C\],
+.bg-\[\#17241F\],
+.bg-\[\#101916\]\/80,
+.bg-\[\#101916\]\/85,
+.bg-\[\#14201C\]\/80,
+.bg-\[\#14201C\]\/60 {
+  background-color: var(--surface-card) !important;
 }
 
-[data-theme="light"] .text-\[\#F4F1EA\],
-[data-theme="light"] .text-\[\#F3F0E7\] {
+.text-\[\#F4F1EA\],
+.text-\[\#F3F0E7\] {
   color: var(--color-text-primary) !important;
 }
 
-[data-theme="light"] .text-\[\#A7B5AB\],
-[data-theme="light"] .text-\[\#A9B3A7\],
-[data-theme="light"] .text-\[\#6F8276\] {
+.text-\[\#A7B5AB\],
+.text-\[\#A9B3A7\],
+.text-\[\#6F8276\],
+.text-\[\#A8BF79\] {
   color: var(--color-text-secondary) !important;
 }
 
-[data-theme="light"] .text-\[\#BCE378\],
-[data-theme="light"] .text-\[\#C7E58A\] {
+.text-\[\#BCE378\],
+.text-\[\#C7E58A\],
+.text-\[\#CFEFA0\] {
   color: var(--color-accent-primary) !important;
 }
 
-[data-theme="light"] .bg-\[\#BCE378\],
-[data-theme="light"] .bg-\[\#C7E58A\] {
+.bg-\[\#BCE378\],
+.bg-\[\#C7E58A\] {
   background-color: var(--color-accent-primary) !important;
   color: var(--color-accent-primary-contrast) !important;
 }
 
-[data-theme="light"] .border-\[\#2C3E34\]\/60,
-[data-theme="light"] .border-\[\#2C3E34\]\/70,
-[data-theme="light"] .border-\[\#2C3E34\],
-[data-theme="light"] .border-\[\#34443A\] {
+.bg-\[\#BCE378\]\/20,
+.bg-\[\#BCE378\]\/15,
+.bg-\[\#C7E58A\]\/15,
+.bg-\[\#4E7A59\]\/30,
+.bg-\[\#4E7A59\]\/20,
+.bg-\[\#496B4C\]\/30 {
+  background-color: var(--color-accent-primary-soft) !important;
+}
+
+.border-\[\#2C3E34\]\/60,
+.border-\[\#2C3E34\]\/70,
+.border-\[\#2C3E34\],
+.border-\[\#34443A\],
+.border-\[\#4E7A59\]\/40,
+.border-\[\#4E7A59\]\/60,
+.border-\[\#496B4C\],
+.border-\[\#BCE378\]\/40,
+.border-\[\#BCE378\]\/30 {
   border-color: var(--color-border-subtle) !important;
 }
