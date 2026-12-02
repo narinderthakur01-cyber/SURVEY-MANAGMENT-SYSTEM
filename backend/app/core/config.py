@@ -39,11 +39,21 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self):
-        # Normalize Render/Neon postgres:// or postgresql:// URLs to psycopg2 dialect
+        # Normalize Render/Neon postgres:// or postgresql:// URLs to psycopg2 dialect, preserving SSL params
         if self.DATABASE_URL.startswith("postgres://"):
             self.DATABASE_URL = "postgresql+psycopg2://" + self.DATABASE_URL[len("postgres://"):]
         elif self.DATABASE_URL.startswith("postgresql://"):
             self.DATABASE_URL = "postgresql+psycopg2://" + self.DATABASE_URL[len("postgresql://"):]
+
+        if self.ENVIRONMENT.lower() == "production":
+            from urllib.parse import urlparse
+
+            parsed = urlparse(self.DATABASE_URL or "")
+            host = (parsed.hostname or "").lower()
+            if not self.DATABASE_URL or host in ("", "localhost", "127.0.0.1", "::1"):
+                raise ValueError(
+                    "Production environment requires a valid non-localhost DATABASE_URL environment variable."
+                )
 
         default_dev_key = "c0a8f8d94e2b1748291047586a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b"
         if self.ENVIRONMENT.lower() == "production" and (
