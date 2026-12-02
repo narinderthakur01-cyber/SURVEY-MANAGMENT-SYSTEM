@@ -1,13 +1,23 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Compass, KeyRound, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
 import api from '../lib/api';
 import { TerrainAtmosphere } from '../components/background/TerrainAtmosphere';
 
 export const ForgotPasswordPage: React.FC = () => {
-  const [step, setStep] = useState<'REQUEST' | 'RESET' | 'DONE'>('REQUEST');
+  const [searchParams] = useSearchParams();
+  const initialToken = searchParams.get('token') || '';
+  const [step, setStep] = useState<'REQUEST' | 'RESET' | 'DONE'>(initialToken ? 'RESET' : 'REQUEST');
   const [email, setEmail] = useState('');
-  const [token, setToken] = useState('');
+  const [token, setToken] = useState(initialToken);
+
+  useEffect(() => {
+    const t = searchParams.get('token');
+    if (t) {
+      setToken(t);
+      setStep('RESET');
+    }
+  }, [searchParams]);
   const [newPassword, setNewPassword] = useState('');
   const [devTokenNotice, setDevTokenNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

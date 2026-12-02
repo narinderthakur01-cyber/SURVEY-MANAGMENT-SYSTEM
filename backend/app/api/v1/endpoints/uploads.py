@@ -3,7 +3,7 @@ import uuid
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
 from app.core.rate_limit import client_ip_key, public_upload_rate_limiter
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -102,6 +102,7 @@ async def _store_upload(
         content_type=ALLOWED_EXTENSIONS[ext],
         file_size=len(data),
         sha256=digest,
+        file_data=data,
     )
     db.add(record)
     db.commit()
@@ -162,6 +163,13 @@ def download_attachment(
 
     if current_user.role.name not in ("ADMIN", "SUPERVISOR") and record.uploaded_by != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to access this attachment")
+
+    if record.file_data is not None:
+        return Response(
+            content=record.file_data,
+            media_type=record.content_type,
+            headers={"Content-Disposition": f'attachment; filename="{record.original_filename}"'},
+        )
 
     file_path = (UPLOAD_ROOT / record.stored_filename).resolve()
     if not file_path.exists() or file_path.parent != UPLOAD_ROOT.resolve():

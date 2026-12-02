@@ -39,12 +39,26 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self):
+        # Normalize Render/Neon postgres:// or postgresql:// URLs to psycopg2 dialect
+        if self.DATABASE_URL.startswith("postgres://"):
+            self.DATABASE_URL = "postgresql+psycopg2://" + self.DATABASE_URL[len("postgres://"):]
+        elif self.DATABASE_URL.startswith("postgresql://"):
+            self.DATABASE_URL = "postgresql+psycopg2://" + self.DATABASE_URL[len("postgresql://"):]
+
         default_dev_key = "c0a8f8d94e2b1748291047586a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b"
         if self.ENVIRONMENT.lower() == "production" and (
             not self.SECRET_KEY or self.SECRET_KEY == default_dev_key or len(self.SECRET_KEY) < 32
         ):
             raise ValueError("Production environment requires a custom SECRET_KEY of at least 32 characters")
         return self
+
+    # Frontend URL & Optional SMTP Email Configuration
+    FRONTEND_URL: str = "http://localhost:5173"
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
 
     # AI Provider Configuration (read from environment variables, never hardcoded)
     AI_PROVIDER: str = ""  # e.g., "openai", "gemini", "anthropic", or empty if unconfigured

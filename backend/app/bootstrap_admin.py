@@ -38,6 +38,13 @@ def bootstrap_roles_and_admin():
         admin_user = db.query(User).filter(User.email == admin_email).first()
 
         if not admin_user:
+            if (
+                settings.ENVIRONMENT.lower() == "production"
+                and settings.FIRST_SUPERUSER_PASSWORD == "ChangeThisPassword123!"
+            ):
+                raise RuntimeError(
+                    "Refusing to bootstrap production admin with default password. Set FIRST_SUPERUSER_PASSWORD."
+                )
             admin_role = roles_map["ADMIN"]
             admin_user = User(
                 email=admin_email,
@@ -46,6 +53,8 @@ def bootstrap_roles_and_admin():
                 phone_number=None,
                 role_id=admin_role.id,
                 is_active=True,
+                can_create_surveys=True,
+                can_publish_surveys=True,
             )
             db.add(admin_user)
             db.commit()

@@ -250,6 +250,25 @@ def forgot_password(
             )
         )
         db.commit()
+        if settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASSWORD:
+            import smtplib
+            from email.message import EmailMessage
+
+            reset_url = f"{settings.FRONTEND_URL.rstrip('/')}/forgot-password?token={raw_token}"
+            msg = EmailMessage()
+            msg["Subject"] = "TERRAIN Password Reset"
+            msg["From"] = settings.SMTP_FROM_EMAIL or settings.SMTP_USER
+            msg["To"] = user.email
+            msg.set_content(
+                f"Use the following link within 30 minutes to reset your TERRAIN password:\n\n{reset_url}\n"
+            )
+            try:
+                with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
+                    server.starttls()
+                    server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+                    server.send_message(msg)
+            except Exception:
+                pass
         if settings.ENVIRONMENT.lower() != "production":
             dev_token = raw_token
 
