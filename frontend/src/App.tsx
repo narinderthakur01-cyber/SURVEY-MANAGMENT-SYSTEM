@@ -7,6 +7,9 @@ import { LoginPage } from './pages/LoginPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { Loader2 } from 'lucide-react';
 
+const ExhibitionPage = lazy(() =>
+  import('./pages/public/ExhibitionPage').then((m) => ({ default: m.ExhibitionPage }))
+);
 const LandingPage = lazy(() =>
   import('./pages/public/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
@@ -305,7 +308,9 @@ export default function App() {
           />
 
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<ExhibitionPage />} />
+          <Route path="/exhibition" element={<ExhibitionPage />} />
+          <Route path="/world" element={<LandingPage />} />
           <Route path="/landing" element={<LandingPage />} />
           <Route path="/app" element={<RootRedirect />} />
           <Route path="*" element={<Navigate to="/" replace />} />

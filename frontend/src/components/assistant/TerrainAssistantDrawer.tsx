@@ -49,22 +49,21 @@ const LOCALIZED_UI: Record<
 > = {
   auto: {
     greeting:
-      'Hello! Ask in English, हिन्दी, ਪੰਜਾਬੀ, or Hinglish about TERRAIN surveys, tasks, GPS tracking, or support tickets.',
-    placeholder: 'Ask in English, Hindi, Punjabi, or Hinglish...',
+      'Hello! How can I help? Ask about surveys, field tasks, live tracking, or support tickets.',
+    placeholder: 'Ask a question...',
     prompts: [
       'How do I publish or delete a draft survey?',
-      'सर्वे कैसे बनाएं और पब्लिश करें?',
-      'ਲਾਈਵ GPS ਟਰੈਕਿੰਗ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ?',
-      'Support ticket aur task assistance mein kya farak hai?',
+      'How does live tracking consent work?',
+      'Need a hand with your survey?',
     ],
   },
   en: {
     greeting:
-      'Hello! I am TERRAIN Companion. Ask about surveys, field tasks, GPS tracking, uploads, or support tickets.',
-    placeholder: 'Ask about TERRAIN workflows...',
+      'Hello! How can I help? Ask about surveys, field tasks, live tracking, or support tickets.',
+    placeholder: 'Ask about TERRAIN...',
     prompts: [
       'How do I publish or delete a draft survey?',
-      'How does live GPS tracking consent work?',
+      'How does live tracking consent work?',
       'How do Support Tickets differ from Task Assistance?',
     ],
   },
@@ -108,6 +107,7 @@ export const TerrainAssistantDrawer: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const [showLangMenu, setShowLangMenu] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -341,7 +341,7 @@ export const TerrainAssistantDrawer: React.FC = () => {
                 TERRAIN Companion
               </div>
               <div className="text-[9px] font-terrain-mono text-[var(--color-text-tertiary)]">
-                EN &bull; HI &bull; PA &bull; Hinglish
+                Need a hand?
               </div>
             </div>
           </button>
@@ -387,7 +387,45 @@ export const TerrainAssistantDrawer: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1 shrink-0 relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowLangMenu((p) => !p)}
+                    className="p-1.5 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]"
+                    title="Language settings"
+                    aria-label="Language settings"
+                  >
+                    <Globe className="w-4 h-4" />
+                  </button>
+                  {showLangMenu && (
+                    <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] shadow-xl p-1.5 z-50">
+                      {(
+                        [
+                          { id: 'auto', label: 'Auto Detect' },
+                          { id: 'en', label: 'English' },
+                          { id: 'hi', label: 'हिन्दी (Hindi)' },
+                          { id: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)' },
+                          { id: 'hinglish', label: 'Hinglish' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setLanguage(opt.id);
+                            setShowLangMenu(false);
+                          }}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs ${
+                            language === opt.id
+                              ? 'bg-[var(--color-accent-primary-soft)] text-[var(--color-text-primary)] font-semibold'
+                              : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={handleNewChat}
@@ -419,25 +457,6 @@ export const TerrainAssistantDrawer: React.FC = () => {
 
               {!isMinimized && (
                 <>
-                  {/* Language Selector Bar */}
-                  <div className="px-4 py-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-subtle)] flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-terrain-mono uppercase text-[var(--color-text-tertiary)]">
-                      <Globe className="w-3 h-3" /> Language
-                    </span>
-                    <select
-                      value={language}
-                      onChange={(e) => setLanguage(e.target.value as LanguageOption)}
-                      aria-label="Assistant language"
-                      className="px-2 py-1 rounded-lg terrain-input text-[11px] font-terrain-mono"
-                    >
-                      <option value="auto">Auto Detect</option>
-                      <option value="en">English</option>
-                      <option value="hi">हिन्दी (Hindi)</option>
-                      <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
-                      <option value="hinglish">Hinglish</option>
-                    </select>
-                  </div>
-
                   {/* Messages Body */}
                   <div className="flex-1 overflow-y-auto p-4 space-y-4">
                     {messages.length === 0 && (

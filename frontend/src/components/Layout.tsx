@@ -311,7 +311,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   TERRAIN
                 </span>
                 <span className="text-[10px] font-terrain-mono text-[var(--color-text-tertiary)] tracking-wider uppercase">
-                  Carbon &amp; Chalk
+                  Field Operations
                 </span>
               </div>
             </Link>
@@ -575,8 +575,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 soundManager.play('toggle');
               }}
               className="hidden md:flex p-2 rounded-lg bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
-              title={theme === 'dark' ? 'Switch to Chalk Light Mode' : 'Switch to Carbon Dark Mode'}
-              aria-label={theme === 'dark' ? 'Switch to Chalk Light Mode' : 'Switch to Carbon Dark Mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
@@ -606,7 +606,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         </main>
 
         <footer className="bg-[var(--surface-base)] border-t border-[var(--color-border-subtle)] py-3 px-6 text-center text-xs font-terrain-mono text-[var(--color-text-tertiary)] shrink-0">
-          <span>TERRAIN &bull; Carbon &amp; Chalk Geospatial Operations &bull; v2.6.0</span>
+          <span>TERRAIN &bull; Field Operations &amp; Surveys</span>
         </footer>
       </div>
 

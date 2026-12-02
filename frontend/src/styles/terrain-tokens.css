@@ -1,134 +1,114 @@
 /* ==========================================================================
-   TERRAIN 2.1 DESIGN SYSTEM — CARBON & CHALK (ARCHITECTURAL MONOCHROME)
-   Primary Palette:
-     Carbon:   #0C0C0C
-     Charcoal: #242424
-     Ash:      #777570
-     Stone:    #D6D3CB
-     Chalk:    #F4F2ED
+   TERRAIN DESIGN SYSTEM — NATURAL NEUTRAL PALETTE
+   Light: #F4F2EE / #FFFFFF / #E9E6E0 / #1B1B1B / #575650 / #D6D2CA / #252525
+   Dark:  #111110 / #1C1C1A / #272724 / #F5F3EF / #B5B2AB / #3B3A36 / #E8E5DE
    ========================================================================== */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* 1. Base Environment & Architectural Materials */
-  --color-bg-base: #0C0C0C;         /* Carbon */
-  --color-bg-subtle: #161616;       /* Deep Graphite */
-  --color-bg-surface: #1C1C1C;      /* Brushed Charcoal */
-  --color-bg-elevated: #242424;     /* Charcoal */
+  --color-bg-base: #111110;
+  --color-bg-subtle: #272724;
+  --color-bg-surface: #1C1C1A;
+  --color-bg-elevated: #272724;
 
-  /* 2. Elevated Surfaces (Translucent so Living Topography remains visible) */
-  --surface-base: rgba(18, 18, 18, 0.84);
-  --surface-card: rgba(26, 26, 26, 0.88);
-  --surface-card-hover: rgba(36, 36, 36, 0.94);
-  --surface-input: #141414;
+  --surface-base: rgba(28, 28, 26, 0.88);
+  --surface-card: rgba(28, 28, 26, 0.86);
+  --surface-card-hover: rgba(39, 39, 36, 0.94);
+  --surface-input: #161614;
 
-  /* 3. Architectural Borders */
-  --color-border-subtle: rgba(214, 211, 203, 0.12);
-  --color-border-default: rgba(214, 211, 203, 0.22);
-  --color-border-highlight: rgba(244, 242, 237, 0.52);
+  --color-border-subtle: #3B3A36;
+  --color-border-default: #4C4A45;
+  --color-border-highlight: rgba(232, 229, 222, 0.48);
 
-  /* 4. Monochromatic Typography */
-  --color-text-primary: #F4F2ED;    /* Chalk */
-  --color-text-secondary: #D6D3CB;  /* Stone */
-  --color-text-tertiary: #777570;   /* Ash */
+  --color-text-primary: #F5F3EF;
+  --color-text-secondary: #B5B2AB;
+  --color-text-tertiary: #8C8982;
 
-  /* 5. Monochromatic Primary & Supporting Accents */
-  --color-accent-primary: #F4F2ED;          /* Chalk CTA on Carbon */
-  --color-accent-primary-hover: #D6D3CB;    /* Stone Hover */
-  --color-accent-primary-contrast: #0C0C0C; /* Carbon Ink */
-  --color-accent-primary-soft: rgba(244, 242, 237, 0.1);
+  --color-accent-primary: #E8E5DE;
+  --color-accent-primary-hover: #FFFFFF;
+  --color-accent-primary-contrast: #111110;
+  --color-accent-primary-soft: rgba(232, 229, 222, 0.11);
 
-  --color-accent-secondary: #D6D3CB;        /* Stone */
-  --color-accent-sandstone: #D6D3CB;
-  --color-accent-terracotta: #F4F2ED;
-  --color-accent-teal: #D6D3CB;
-  --color-accent-lime: #F4F2ED;
-  --color-accent-spruce: #242424;
+  --color-accent-secondary: #B5B2AB;
+  --color-accent-sandstone: #B5B2AB;
+  --color-accent-terracotta: #E8E5DE;
+  --color-accent-teal: #B5B2AB;
+  --color-accent-lime: #E8E5DE;
+  --color-accent-spruce: #272724;
 
-  /* 6. Semantic Status System (reserved strictly for telemetry/validation) */
-  --status-success: #4BA36E;
-  --status-success-bg: rgba(75, 163, 110, 0.14);
-  --status-success-border: rgba(75, 163, 110, 0.38);
+  /* Semantic Status System */
+  --status-success: #4AA36D;
+  --status-success-bg: rgba(74, 163, 109, 0.14);
+  --status-success-border: rgba(74, 163, 109, 0.36);
 
   --status-warning: #C99642;
   --status-warning-bg: rgba(201, 150, 66, 0.14);
-  --status-warning-border: rgba(201, 150, 66, 0.38);
+  --status-warning-border: rgba(201, 150, 66, 0.36);
 
-  --status-error: #C85A53;
-  --status-error-bg: rgba(200, 90, 83, 0.14);
-  --status-error-border: rgba(200, 90, 83, 0.38);
+  --status-error: #D2645D;
+  --status-error-bg: rgba(210, 100, 93, 0.14);
+  --status-error-border: rgba(210, 100, 93, 0.36);
 
   --status-info: #A9B4B8;
   --status-info-bg: rgba(169, 180, 184, 0.12);
-  --status-info-border: rgba(169, 180, 184, 0.34);
+  --status-info-border: rgba(169, 180, 184, 0.32);
 
-  --terrain-grid-line: rgba(244, 242, 237, 0.055);
-  --terrain-contour-stroke: rgba(214, 211, 203, 0.18);
-  --terrain-contour-stroke-strong: rgba(244, 242, 237, 0.28);
-  --terrain-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.65);
+  --terrain-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  /* 1. Base Environment & Limestone / Chalk Materials */
-  --color-bg-base: #F4F2ED;         /* Chalk */
-  --color-bg-subtle: #EAE7DF;       /* Fine Limestone */
-  --color-bg-surface: #FFFFFF;      /* Matte Ceramic */
-  --color-bg-elevated: #FAF9F6;     /* Warm Paper */
+  --color-bg-base: #F4F2EE;
+  --color-bg-subtle: #E9E6E0;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-elevated: #FFFFFF;
 
-  /* 2. Elevated Surfaces */
-  --surface-base: rgba(244, 242, 237, 0.88);
-  --surface-card: rgba(255, 255, 255, 0.90);
+  --surface-base: rgba(244, 242, 238, 0.88);
+  --surface-card: rgba(255, 255, 255, 0.86);
   --surface-card-hover: #FFFFFF;
-  --surface-input: #FAF9F6;
+  --surface-input: #FFFFFF;
 
-  /* 3. Architectural Borders */
-  --color-border-subtle: #D6D3CB;   /* Stone */
-  --color-border-default: #B8B4AA;  /* Brushed Ash */
-  --color-border-highlight: #242424;
+  --color-border-subtle: #D6D2CA;
+  --color-border-default: #BFB9AE;
+  --color-border-highlight: #252525;
 
-  /* 4. Monochromatic Typography */
-  --color-text-primary: #0C0C0C;    /* Carbon */
-  --color-text-secondary: #242424;  /* Charcoal */
-  --color-text-tertiary: #777570;   /* Ash */
+  --color-text-primary: #1B1B1B;
+  --color-text-secondary: #575650;
+  --color-text-tertiary: #6B6962;
 
-  /* 5. Monochromatic Primary & Supporting Accents */
-  --color-accent-primary: #0C0C0C;          /* Carbon CTA on Chalk */
-  --color-accent-primary-hover: #242424;    /* Charcoal Hover */
-  --color-accent-primary-contrast: #F4F2ED; /* Chalk Ink */
-  --color-accent-primary-soft: rgba(12, 12, 12, 0.08);
+  --color-accent-primary: #252525;
+  --color-accent-primary-hover: #111110;
+  --color-accent-primary-contrast: #F4F2EE;
+  --color-accent-primary-soft: rgba(37, 37, 37, 0.08);
 
-  --color-accent-secondary: #242424;
-  --color-accent-sandstone: #777570;
-  --color-accent-terracotta: #242424;
-  --color-accent-teal: #242424;
-  --color-accent-lime: #0C0C0C;
-  --color-accent-spruce: #242424;
+  --color-accent-secondary: #575650;
+  --color-accent-sandstone: #575650;
+  --color-accent-terracotta: #252525;
+  --color-accent-teal: #575650;
+  --color-accent-lime: #252525;
+  --color-accent-spruce: #E9E6E0;
 
-  /* 6. Semantic Status System */
-  --status-success: #1F7A47;
-  --status-success-bg: rgba(31, 122, 71, 0.1);
-  --status-success-border: rgba(31, 122, 71, 0.3);
+  /* Semantic Status System */
+  --status-success: #1E6E40;
+  --status-success-bg: rgba(30, 110, 64, 0.1);
+  --status-success-border: rgba(30, 110, 64, 0.28);
 
-  --status-warning: #996114;
-  --status-warning-bg: rgba(153, 97, 20, 0.1);
-  --status-warning-border: rgba(153, 97, 20, 0.3);
+  --status-warning: #8C5712;
+  --status-warning-bg: rgba(140, 87, 18, 0.1);
+  --status-warning-border: rgba(140, 87, 18, 0.28);
 
-  --status-error: #B33932;
-  --status-error-bg: rgba(179, 57, 50, 0.1);
-  --status-error-border: rgba(179, 57, 50, 0.3);
+  --status-error: #A6332C;
+  --status-error-bg: rgba(166, 51, 44, 0.1);
+  --status-error-border: rgba(166, 51, 44, 0.28);
 
-  --status-info: #242424;
-  --status-info-bg: rgba(36, 36, 36, 0.08);
-  --status-info-border: rgba(36, 36, 36, 0.25);
+  --status-info: #3A3935;
+  --status-info-bg: rgba(58, 57, 53, 0.08);
+  --status-info-border: rgba(58, 57, 53, 0.24);
 
-  --terrain-grid-line: rgba(12, 12, 12, 0.055);
-  --terrain-contour-stroke: rgba(36, 36, 36, 0.15);
-  --terrain-contour-stroke-strong: rgba(12, 12, 12, 0.25);
-  --terrain-shadow: 0 10px 28px -10px rgba(12, 12, 12, 0.12);
+  --terrain-shadow: 0 10px 28px -12px rgba(27, 27, 27, 0.10);
 }
 
 /* Lenis Smooth Scroll Configuration (Public Experience Only) */
@@ -152,17 +132,15 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-/* Editorial & Technical Typography */
 .font-terrain-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .font-terrain-serif {
   font-family: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
-/* Unified Architectural Surfaces */
 .terrain-panel {
   background: var(--surface-base);
   border: 1px solid var(--color-border-subtle);
@@ -174,7 +152,7 @@ html.lenis, html.lenis body {
   background: var(--surface-card);
   border: 1px solid var(--color-border-subtle);
   box-shadow: var(--terrain-shadow);
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .terrain-card:hover {
@@ -188,7 +166,6 @@ html.lenis, html.lenis body {
   box-shadow: var(--terrain-shadow), 0 0 0 1px var(--color-border-subtle);
 }
 
-/* Interactive Controls */
 .terrain-input {
   background: var(--surface-input);
   border: 1px solid var(--color-border-default);
@@ -210,8 +187,8 @@ html.lenis, html.lenis body {
   background-color: var(--color-accent-primary);
   color: var(--color-accent-primary-contrast);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  letter-spacing: 0.015em;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .terrain-btn-primary:hover:not(:disabled) {
@@ -227,56 +204,18 @@ html.lenis, html.lenis body {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border-default);
   color: var(--color-text-primary);
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .terrain-btn-secondary:hover:not(:disabled) {
-  background: var(--surface-card-hover);
+  background: var(--color-bg-subtle);
   border-color: var(--color-accent-primary);
-}
-
-/* Architectural Cartography Grid */
-.terrain-grid-bg {
-  background-image:
-    linear-gradient(to right, var(--terrain-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--terrain-grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-/* Living Topography Animated Contour Drift */
-@keyframes contourDriftSlow {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-18px, 10px, 0) scale(1.015);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes contourDashFlow {
-  0% {
-    stroke-dashoffset: 0;
-  }
-  100% {
-    stroke-dashoffset: -120;
-  }
-}
-
-.animate-contour-drift {
-  animation: contourDriftSlow 18s ease-in-out infinite;
-}
-
-.animate-contour-dash {
-  animation: contourDashFlow 24s linear infinite;
 }
 
 @keyframes fadeInUp {
   0% {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   100% {
     opacity: 1;
@@ -285,10 +224,9 @@ html.lenis, html.lenis body {
 }
 
 .animate-fadeInUp {
-  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Reduced Motion Mode Support */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

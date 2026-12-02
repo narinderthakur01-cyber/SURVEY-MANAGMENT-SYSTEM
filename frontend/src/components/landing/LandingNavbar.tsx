@@ -20,15 +20,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { soundManager } from '../../lib/soundManager';
 
-interface LandingNavbarProps {
-  onOpenExhibition?: () => void;
-}
-
-/**
- * Scroll-responsive Floating Navbar (21st.dev Floating/Resizable Navbar pattern)
- * with Motion active-section pill indicator and Carbon & Chalk styling.
- */
-export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenExhibition }) => {
+export const LandingNavbar: React.FC = () => {
   const {
     isReducedMotion,
     toggleReducedMotion,
@@ -113,28 +105,20 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenExhibition }
                 <span className="text-sm sm:text-base font-bold tracking-widest text-[var(--color-text-primary)] font-terrain-mono">
                   TERRAIN
                 </span>
-                <span className="hidden md:inline-flex text-[10px] uppercase font-terrain-mono px-1.5 py-0.5 rounded bg-[var(--color-accent-primary-soft)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)]">
-                  Carbon &amp; Chalk
-                </span>
               </div>
             </div>
           </div>
 
           {/* Desktop Scene Navigation with Motion Active Pill */}
           <nav className="hidden lg:flex items-center gap-1">
-            {onOpenExhibition && (
-              <button
-                type="button"
-                onClick={() => {
-                  soundManager.play('click');
-                  onOpenExhibition();
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-terrain-mono text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] flex items-center gap-1 transition-colors"
-              >
-                <Sparkles className="w-3 h-3" />
-                <span>Exhibition</span>
-              </button>
-            )}
+            <Link
+              to="/"
+              onClick={() => soundManager.play('click')}
+              className="px-3 py-1.5 rounded-lg text-xs font-terrain-mono text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] flex items-center gap-1 transition-colors"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Exhibition</span>
+            </Link>
             {navItems.map((item) => {
               const isActive = activeScene === item.scene;
               return (
@@ -246,19 +230,17 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onOpenExhibition }
             <span className="text-xs font-terrain-mono text-[var(--color-text-tertiary)] tracking-widest uppercase block mb-4">
               // Product Chapters
             </span>
-            {onOpenExhibition && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenExhibition();
-                }}
-                className="w-full py-3 px-4 rounded-xl text-sm font-terrain-mono flex items-center justify-between border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)]"
-              >
-                <span>Replay Exhibition</span>
-                <span className="text-xs text-[var(--color-text-tertiary)]">00</span>
-              </button>
-            )}
+            <Link
+              to="/"
+              onClick={() => {
+                soundManager.play('click');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full py-3 px-4 rounded-xl text-sm font-terrain-mono flex items-center justify-between border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)]"
+            >
+              <span>Return to Exhibition</span>
+              <span className="text-xs text-[var(--color-text-tertiary)]">00</span>
+            </Link>
             {navItems.map((item) => (
               <button
                 key={item.scene}

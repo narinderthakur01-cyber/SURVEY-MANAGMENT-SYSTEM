@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, Globe } from 'lucide-react';
 import { ExhibitionScene } from '../../three/ExhibitionScene';
 import { ExhibitionNavbar } from './ExhibitionNavbar';
 import { SplitText } from '../reactbits/SplitText';
@@ -12,11 +13,11 @@ import { soundManager } from '../../lib/soundManager';
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface TerrainExhibitionProps {
-  onComplete: () => void;
-}
-
-export const TerrainExhibition: React.FC<TerrainExhibitionProps> = ({ onComplete }) => {
+/**
+ * Experience 01 — Standalone Of/Horse-inspired public entrance.
+ * Does NOT auto-transition into the 3D World (/world).
+ */
+export const TerrainExhibition: React.FC = () => {
   const { isReducedMotion } = useSimulationStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
@@ -62,121 +63,105 @@ export const TerrainExhibition: React.FC<TerrainExhibitionProps> = ({ onComplete
     };
   }, [isReducedMotion]);
 
-  const jumpToChapter = (chIdx: number) => {
+  const scrollToFraction = (fraction: number) => {
     const el = containerRef.current;
     if (!el) return;
-    const fractions = [0, 0.32, 0.62, 0.9];
-    const targetY = el.offsetTop + (el.scrollHeight - window.innerHeight) * (fractions[chIdx] ?? 0);
+    const targetY = el.offsetTop + (el.scrollHeight - window.innerHeight) * fraction;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
   return (
-    <div ref={containerRef} className="relative w-full h-[360vh] bg-[#0C0C0C] text-[#F4F2ED]">
+    <div ref={containerRef} className="relative w-full h-[360vh] bg-[#111110] text-[#F5F3EF]">
       <ExhibitionNavbar
-        activeChapter={chapter}
         scrollProgress={progress}
-        onSelectChapter={jumpToChapter}
-        onSkipExhibition={onComplete}
+        onJumpToStart={() => scrollToFraction(0)}
+        onJumpToAbout={() => scrollToFraction(0.88)}
       />
 
-      {/* Fixed Three.js Exhibition Canvas */}
+      {/* Fixed Landscape Formation Canvas */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <ExhibitionScene progress={progress} reducedMotion={isReducedMotion} />
       </div>
 
-      {/* Chapter Storytelling Overlays */}
+      {/* Natural Editorial Storytelling */}
       <div className="fixed inset-0 z-10 pointer-events-none flex items-center justify-center px-6 sm:px-12">
-        {/* Chapter 00: Opening */}
+        {/* Opening */}
         <div
           className={`max-w-3xl text-center transition-all duration-500 ${
             chapter === 0 ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 absolute'
           }`}
         >
-          <span className="font-terrain-mono text-[11px] uppercase tracking-[0.25em] text-[#777570] block mb-4">
-            Chapter 00 &mdash; Ground Zero
-          </span>
-          <h1 className="text-5xl sm:text-7xl font-terrain-serif tracking-tight text-[#F4F2ED]">
+          <h1 className="text-5xl sm:text-7xl font-terrain-serif tracking-tight text-[#F5F3EF]">
             <SplitText text="TERRAIN" />
           </h1>
-          <p className="mt-4 text-lg sm:text-2xl font-terrain-serif text-[#D6D3CB]">
-            <BlurText text="Intelligence begins on the ground." delay={0.2} />
+          <p className="mt-4 text-lg sm:text-2xl font-terrain-serif text-[#B5B2AB]">
+            <BlurText text="Understanding begins on the ground." delay={0.2} />
           </p>
           <div className="mt-10 flex flex-col items-center gap-3 pointer-events-auto">
-            <span className="inline-flex items-center gap-2 text-xs font-terrain-mono uppercase tracking-widest text-[#777570]">
+            <span className="inline-flex items-center gap-2 text-xs font-terrain-mono uppercase tracking-widest text-[#B5B2AB]">
               <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
               Scroll to explore
             </span>
-            <button
-              type="button"
-              onClick={() => {
-                soundManager.play('click');
-                onComplete();
-              }}
-              className="mt-2 sm:hidden px-4 py-2 rounded-lg text-xs font-terrain-mono border border-[#D6D3CB]/30 text-[#D6D3CB]"
-            >
-              Skip Exhibition
-            </button>
           </div>
         </div>
 
-        {/* Chapter 01: Geographical Formation */}
+        {/* Formation */}
         <div
           className={`max-w-2xl text-left transition-all duration-500 ${
             chapter === 1 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 absolute'
           }`}
         >
-          <span className="font-terrain-mono text-[11px] uppercase tracking-[0.25em] text-[#777570] block mb-3">
-            Chapter 01 &mdash; Geographical Formation
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-terrain-serif text-[#F4F2ED] leading-tight">
-            Coordinates align into elevation.
+          <h2 className="text-3xl sm:text-5xl font-terrain-serif text-[#F5F3EF] leading-tight">
+            Every place has a story.
           </h2>
-          <p className="mt-3 text-sm sm:text-base font-terrain-mono text-[#D6D3CB] leading-relaxed">
-            Raw field points connect into contour lines, forming a continuous three-dimensional surface.
+          <p className="mt-3 text-sm sm:text-base text-[#B5B2AB] leading-relaxed">
+            Observations gather across elevation, roads, and communities to reveal what matters on the ground.
           </p>
         </div>
 
-        {/* Chapter 02: The Living Terrain */}
+        {/* Clarity */}
         <div
           className={`max-w-2xl text-left transition-all duration-500 ${
             chapter === 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 absolute'
           }`}
         >
-          <span className="font-terrain-mono text-[11px] uppercase tracking-[0.25em] text-[#777570] block mb-3">
-            Chapter 02 &mdash; The Living Terrain
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-terrain-serif text-[#F4F2ED] leading-tight">
-            Every place holds information.
+          <h2 className="text-3xl sm:text-5xl font-terrain-serif text-[#F5F3EF] leading-tight">
+            Every observation brings clarity.
           </h2>
-          <p className="mt-3 text-sm sm:text-base font-terrain-mono text-[#D6D3CB] leading-relaxed">
-            Every movement tells a story. Every survey creates understanding.
+          <p className="mt-3 text-sm sm:text-base text-[#B5B2AB] leading-relaxed">
+            Field teams, surveys, and location awareness work together as one connected record.
           </p>
         </div>
 
-        {/* Chapter 03: Seamless Transition */}
+        {/* Closing / About TERRAIN */}
         <div
           className={`max-w-2xl text-center transition-all duration-500 ${
             chapter === 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 absolute'
           }`}
         >
-          <span className="font-terrain-mono text-[11px] uppercase tracking-[0.25em] text-[#777570] block mb-3">
-            Chapter 03 &mdash; Operational Readiness
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-terrain-serif text-[#F4F2ED] leading-tight">
-            From the ground. To intelligence.
+          <h2 className="text-3xl sm:text-5xl font-terrain-serif text-[#F5F3EF] leading-tight">
+            See the bigger picture.
           </h2>
-          <div className="mt-8 pointer-events-auto">
-            <button
-              type="button"
-              onClick={() => {
-                soundManager.play('confirm');
-                onComplete();
-              }}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-terrain-mono font-semibold bg-[#F4F2ED] text-[#0C0C0C] hover:bg-[#D6D3CB] transition-colors"
+          <p className="mt-3 text-sm sm:text-base text-[#B5B2AB] leading-relaxed">
+            Coordinate field surveys, verify progress on location, and act with clear insights.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
+            <Link
+              to="/world"
+              onClick={() => soundManager.play('click')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold border border-[#3B3A36] bg-[#1C1C1A] text-[#F5F3EF] hover:border-[#E8E5DE] transition-colors"
             >
-              <span>Explore TERRAIN Platform</span>
+              <Globe className="w-4 h-4" />
+              <span>Explore the World</span>
+            </Link>
+            <Link
+              to="/login"
+              onClick={() => soundManager.play('confirm')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#E8E5DE] text-[#111110] hover:bg-white transition-colors"
+            >
+              <span>Enter Workspace</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Link>
           </div>
         </div>
       </div>

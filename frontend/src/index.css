@@ -16,8 +16,8 @@ body {
 }
 
 /* ==========================================================================
-   Carbon & Chalk compatibility bridge for legacy dashboard/landing classes
-   Ensures zero leftover green/copper/obsidian-spruce branding in dark or light.
+   Neutral semantic bridge for legacy utility classes across older pages.
+   Ensures zero color camouflage or green/blue branding leaks in light/dark.
    ========================================================================== */
 .bg-\[\#0C1311\],
 .bg-\[\#101916\],
@@ -26,7 +26,8 @@ body {
 .bg-\[\#101916\]\/80,
 .bg-\[\#101916\]\/85,
 .bg-\[\#14201C\]\/80,
-.bg-\[\#14201C\]\/60 {
+.bg-\[\#14201C\]\/60,
+.bg-\[\#14201C\]\/50 {
   background-color: var(--surface-card) !important;
 }
 
@@ -44,7 +45,8 @@ body {
 
 .text-\[\#BCE378\],
 .text-\[\#C7E58A\],
-.text-\[\#CFEFA0\] {
+.text-\[\#CFEFA0\],
+.text-\[\#5BA4A8\] {
   color: var(--color-accent-primary) !important;
 }
 
@@ -73,4 +75,15 @@ body {
 .border-\[\#BCE378\]\/40,
 .border-\[\#BCE378\]\/30 {
   border-color: var(--color-border-subtle) !important;
+}
+
+/* Fix hardcoded dark/light table & select elements in older pages */
+[data-theme="light"] .bg-slate-900\/40,
+[data-theme="light"] .bg-slate-900\/60 {
+  background-color: rgba(27, 27, 27, 0.45) !important;
+}
+
+.text-sky-600,
+.text-sky-400 {
+  color: var(--color-text-primary) !important;
 }
