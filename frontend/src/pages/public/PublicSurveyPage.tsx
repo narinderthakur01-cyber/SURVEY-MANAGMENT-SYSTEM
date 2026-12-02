@@ -3,7 +3,8 @@ import { useParams } from 'react-router-dom';
 import api from '../../lib/api';
 import { SurveyVersion } from '../../types/survey';
 import { SurveyRunner } from '../../components/survey/SurveyRunner';
-import { Activity, AlertTriangle, Loader2 } from 'lucide-react';
+import { Compass, AlertTriangle, Loader2 } from 'lucide-react';
+import { TerrainAtmosphere } from '../../components/background/TerrainAtmosphere';
 
 export const PublicSurveyPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -24,10 +25,11 @@ export const PublicSurveyPage: React.FC = () => {
         } else {
           setSurveyTitle('Field Survey');
         }
-      } catch (err: any) {
-        if (err.response?.status === 404) {
+      } catch (err: unknown) {
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        if (status === 404) {
           setError('This survey link does not exist or has been deactivated.');
-        } else if (err.response?.status === 410) {
+        } else if (status === 410) {
           setError('This survey link has expired and is no longer accepting responses.');
         } else {
           setError('Unable to load this survey at this time. Please try again later.');
@@ -44,41 +46,48 @@ export const PublicSurveyPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 text-sky-600 animate-spin mb-3" />
-        <p className="text-slate-600 text-sm font-medium">Loading survey form...</p>
+      <div className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)] flex flex-col items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 text-[var(--color-accent-primary)] animate-spin mb-3" />
+        <p className="text-[var(--color-text-secondary)] text-sm font-medium">
+          Loading survey instrument...
+        </p>
       </div>
     );
   }
 
   if (error || !version) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 max-w-md w-full text-center">
-          <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)] flex items-center justify-center p-4">
+        <div className="terrain-card rounded-2xl p-8 max-w-md w-full text-center">
+          <div className="w-12 h-12 bg-[var(--status-error-bg)] text-[var(--status-error)] border border-[var(--status-error-border)] rounded-full flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900 mb-2">Survey Unavailable</h2>
-          <p className="text-slate-600 text-sm">{error || 'Survey could not be found.'}</p>
+          <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-2">
+            Survey Unavailable
+          </h2>
+          <p className="text-[var(--color-text-secondary)] text-sm">
+            {error || 'Survey could not be found.'}
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[var(--color-bg-base)] text-[var(--color-text-primary)] py-10 px-4 sm:px-6 lg:px-8 relative">
+      <TerrainAtmosphere subtle />
+      <div className="max-w-3xl mx-auto space-y-6 relative z-10">
         {/* Brand Header */}
         <div className="flex items-center space-x-3 mb-6">
-          <div className="p-2 bg-sky-600 rounded-lg text-white">
-            <Activity className="w-5 h-5" />
+          <div className="p-2.5 bg-[var(--color-accent-primary-soft)] border border-[var(--color-border-highlight)] rounded-xl text-[var(--color-accent-primary)]">
+            <Compass className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 leading-tight">
+            <h1 className="text-xl font-bold text-[var(--color-text-primary)] leading-tight">
               {surveyTitle}
             </h1>
-            <p className="text-xs text-slate-500 font-medium">
-              Official Survey • Version {version.version_number}
+            <p className="text-xs text-[var(--color-text-secondary)] font-terrain-mono">
+              TERRAIN Official Survey &bull; Version {version.version_number}
             </p>
           </div>
         </div>
@@ -87,8 +96,8 @@ export const PublicSurveyPage: React.FC = () => {
         <SurveyRunner version={version} previewMode={false} publicSlug={slug} />
 
         {/* Footer */}
-        <div className="text-center pt-8 text-xs text-slate-400">
-          Powered by SurveyTrack • Single-Organization Field Workforce Management
+        <div className="text-center pt-8 text-xs font-terrain-mono text-[var(--color-text-tertiary)]">
+          Powered by TERRAIN &bull; Geospatial Survey Operations
         </div>
       </div>
     </div>

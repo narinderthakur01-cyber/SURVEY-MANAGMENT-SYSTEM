@@ -1,9 +1,12 @@
 from datetime import datetime, timedelta, timezone
+import secrets
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_db, get_current_user
 from app.core.config import settings
+from app.core.rate_limit import auth_rate_limiter, client_ip_key
 from app.core.security import (
     verify_password,
     get_password_hash,
@@ -13,6 +16,7 @@ from app.core.security import (
 )
 from app.models.user import User
 from app.models.refresh_token import RefreshToken
+from app.models.v2_platform import PasswordResetToken
 from app.schemas.auth import (
     LoginRequest,
     RefreshTokenRequest,
@@ -25,10 +29,11 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(request: LoginRequest, db: Annotated[Session, Depends(get_db)]):
+def login(request: LoginRequest, http_request: Request, db: Annotated[Session, Depends(get_db)]):
     """
     Authenticate user and issue access and refresh tokens.
     """
+    auth_rate_limiter.check(client_ip_key(http_request, "login"))
     user = (
         db.query(User)
         .options(joinedload(User.role))
@@ -211,3 +216,79 @@ def change_password(
     db.commit()
 
     return {"message": "Password changed successfully. Please log in again."}
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=16)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+@router.post("/forgot-password", status_code=status.HTTP_200_OK)
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    http_request: Request,
+    db: Annotated[Session, Depends(get_db)],
+):
+    """
+    Request a time-limited password reset token without leaking whether the email exists.
+    """
+    auth_rate_limiter.check(client_ip_key(http_request, "forgot_pw"))
+    user = db.query(User).filter(User.email == payload.email.lower().strip()).first()
+
+    dev_token = None
+    if user and user.is_active:
+        raw_token = secrets.token_urlsafe(32)
+        db.add(
+            PasswordResetToken(
+                user_id=user.id,
+                token_hash=hash_token(raw_token),
+                expires_at=datetime.now(timezone.utc) + timedelta(minutes=30),
+            )
+        )
+        db.commit()
+        if settings.ENVIRONMENT.lower() != "production":
+            dev_token = raw_token
+
+    res: dict = {
+        "message": "If an active account matches that email, password reset instructions have been generated.",
+    }
+    if dev_token:
+        res["dev_reset_token"] = dev_token
+    return res
+
+
+@router.post("/reset-password", status_code=status.HTTP_200_OK)
+def reset_password(
+    payload: ResetPasswordRequest,
+    http_request: Request,
+    db: Annotated[Session, Depends(get_db)],
+):
+    """
+    Verify reset token, update password, and revoke all active refresh sessions.
+    """
+    auth_rate_limiter.check(client_ip_key(http_request, "reset_pw"))
+    t_hash = hash_token(payload.token.strip())
+    record = db.query(PasswordResetToken).filter(PasswordResetToken.token_hash == t_hash).first()
+
+    now = datetime.now(timezone.utc)
+    if not record or record.used_at is not None or record.expires_at < now:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired password reset token",
+        )
+
+    user = db.query(User).filter(User.id == record.user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account unavailable")
+
+    user.hashed_password = get_password_hash(payload.new_password)
+    record.used_at = now
+    db.query(RefreshToken).filter(RefreshToken.user_id == user.id).update(
+        {"is_revoked": True, "revoked_at": now}
+    )
+    db.commit()
+    return {"message": "Password reset successfully. You may now sign in."}

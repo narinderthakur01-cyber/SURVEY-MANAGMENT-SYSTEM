@@ -14,6 +14,9 @@ from app.api.v1.endpoints import (
     analytics,
     workforce,
     governance,
+    uploads,
+    assistant,
+    support,
 )
 
 api_router = APIRouter()
@@ -32,3 +35,6 @@ api_router.include_router(responses.router)
 api_router.include_router(analytics.router)
 api_router.include_router(workforce.router)
 api_router.include_router(governance.router)
+api_router.include_router(uploads.router)
+api_router.include_router(assistant.router)
+api_router.include_router(support.router)

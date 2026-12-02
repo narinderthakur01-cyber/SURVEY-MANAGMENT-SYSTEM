@@ -336,7 +336,7 @@ export const WorkerTaskDashboard: React.FC = () => {
       </div>
 
       {/* 3. Filter Tabs */}
-      <div className="flex items-center space-x-2 border-b border-[#2C3E34]/60 pb-3 overflow-x-auto">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#2C3E34]/60 pb-3">
         {(
           [
             { key: 'ALL', label: `All Tasks (${tasks.length})` },

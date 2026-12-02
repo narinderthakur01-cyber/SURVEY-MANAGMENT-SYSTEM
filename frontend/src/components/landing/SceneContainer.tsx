@@ -72,7 +72,7 @@ export const SceneContainer: React.FC = () => {
   }, [setActiveScene, setScrollProgress, isReducedMotion]);
 
   return (
-    <div ref={containerRef} className="relative w-full bg-[#17241F]">
+    <div ref={containerRef} className="relative w-full bg-[var(--color-bg-base)]">
       {/* Fixed Fullscreen 3D Diorama Canvas */}
       <div className="fixed inset-0 w-full h-full z-0 overflow-hidden">
         <VillageScene />

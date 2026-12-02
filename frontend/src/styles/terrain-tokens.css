@@ -1,35 +1,46 @@
-:root {
-  /* ==========================================================================
-     TERRAIN DESIGN SYSTEM — REBUILT MINERAL & BOTANICAL PALETTE
-     ========================================================================== */
+/* ==========================================================================
+   TERRAIN 2.0 DESIGN SYSTEM — ARCHITECTURAL CARTOGRAPHY (MINERAL EDITION)
+   Supports light (Topographic Paper) & dark (Obsidian Mineral) themes.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
 
   /* 1. Base Environment & Depth */
-  --color-bg-base: #0C1311;           /* Deep Obsidian Spruce */
-  --color-bg-subtle: #101916;         /* Layered Dark Mineral */
-  --color-bg-surface: #14201C;        /* Natural Mineral Surface */
+  --color-bg-base: #111315;
+  --color-bg-subtle: #181B1E;
+  --color-bg-surface: #1C2024;
+  --color-bg-elevated: #23282D;
 
-  /* 2. Elevated Translucent Surfaces (Glassmorphism & Depth) */
-  --surface-base: rgba(16, 25, 22, 0.82);
-  --surface-card: rgba(22, 34, 30, 0.72);
-  --surface-card-hover: rgba(28, 44, 39, 0.85);
-  --surface-input: rgba(12, 19, 17, 0.75);
+  /* 2. Elevated Surfaces */
+  --surface-base: rgba(24, 27, 30, 0.94);
+  --surface-card: rgba(28, 32, 36, 0.95);
+  --surface-card-hover: #252A30;
+  --surface-input: #14171A;
 
   /* 3. Borders & Separation */
-  --color-border-subtle: rgba(72, 98, 86, 0.28);
-  --color-border-default: rgba(94, 126, 111, 0.42);
-  --color-border-highlight: rgba(188, 227, 120, 0.45);
+  --color-border-subtle: #2B3036;
+  --color-border-default: #394047;
+  --color-border-highlight: rgba(208, 139, 99, 0.55);
 
-  /* 4. Natural Typography System */
-  --color-text-primary: #F4F1EA;      /* Warm Ivory / Natural Parchment (High Contrast) */
-  --color-text-secondary: #A7B5AB;    /* Muted Sage Mist */
-  --color-text-tertiary: #6F8276;     /* Mineral Lichen */
+  /* 4. Typography */
+  --color-text-primary: #F0EDE7;
+  --color-text-secondary: #A6B0B8;
+  --color-text-tertiary: #7B858E;
 
-  /* 5. Natural Brand & Botanical Accents */
-  --color-accent-lime: #BCE378;       /* Luminous Mineral Lime / Peridot (Primary CTA) */
-  --color-accent-spruce: #4E7A59;     /* Deep Botanical Spruce */
-  --color-accent-sandstone: #D4B483;  /* Warm Sandstone */
-  --color-accent-terracotta: #C96E4B; /* Earth Terracotta */
-  --color-accent-teal: #5BA4A8;       /* River Glacial Teal */
+  /* 5. Brand & Mineral Accents */
+  --color-accent-primary: #D08B63;
+  --color-accent-primary-hover: #DF9E78;
+  --color-accent-primary-contrast: #111315;
+  --color-accent-primary-soft: rgba(208, 139, 99, 0.14);
+
+  --color-accent-secondary: #62A8AC;
+  --color-accent-sandstone: #D4B483;
+  --color-accent-terracotta: #D08B63;
+  --color-accent-teal: #62A8AC;
+  --color-accent-lime: #D08B63; /* Mapped to primary mineral terracotta for legacy classes */
+  --color-accent-spruce: #2E4A4D;
 
   /* 6. Semantic Status System */
   --status-success: #3EB870;
@@ -44,9 +55,73 @@
   --status-error-bg: rgba(224, 93, 82, 0.14);
   --status-error-border: rgba(224, 93, 82, 0.38);
 
-  --status-info: #5BA4A8;
-  --status-info-bg: rgba(91, 164, 168, 0.14);
-  --status-info-border: rgba(91, 164, 168, 0.38);
+  --status-info: #62A8AC;
+  --status-info-bg: rgba(98, 168, 172, 0.14);
+  --status-info-border: rgba(98, 168, 172, 0.38);
+
+  --terrain-grid-line: rgba(240, 237, 231, 0.04);
+  --terrain-contour-stroke: rgba(208, 139, 99, 0.11);
+  --terrain-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* 1. Base Environment & Depth */
+  --color-bg-base: #F5F3EE;
+  --color-bg-subtle: #EAE6DD;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-elevated: #FFFFFF;
+
+  /* 2. Elevated Surfaces */
+  --surface-base: rgba(255, 255, 255, 0.94);
+  --surface-card: #FFFFFF;
+  --surface-card-hover: #FAF9F6;
+  --surface-input: #FAF9F6;
+
+  /* 3. Borders & Separation */
+  --color-border-subtle: #E2DDD3;
+  --color-border-default: #CFC8BA;
+  --color-border-highlight: rgba(184, 93, 59, 0.55);
+
+  /* 4. Typography */
+  --color-text-primary: #181D20;
+  --color-text-secondary: #4D565C;
+  --color-text-tertiary: #737D84;
+
+  /* 5. Brand & Mineral Accents */
+  --color-accent-primary: #B85D3B;
+  --color-accent-primary-hover: #9E4B2C;
+  --color-accent-primary-contrast: #FFFFFF;
+  --color-accent-primary-soft: rgba(184, 93, 59, 0.11);
+
+  --color-accent-secondary: #2D6A6E;
+  --color-accent-sandstone: #9B753D;
+  --color-accent-terracotta: #B85D3B;
+  --color-accent-teal: #2D6A6E;
+  --color-accent-lime: #B85D3B;
+  --color-accent-spruce: #2D6A6E;
+
+  /* 6. Semantic Status System */
+  --status-success: #1F7A47;
+  --status-success-bg: rgba(31, 122, 71, 0.1);
+  --status-success-border: rgba(31, 122, 71, 0.3);
+
+  --status-warning: #A66512;
+  --status-warning-bg: rgba(166, 101, 18, 0.1);
+  --status-warning-border: rgba(166, 101, 18, 0.3);
+
+  --status-error: #B9382E;
+  --status-error-bg: rgba(185, 56, 46, 0.1);
+  --status-error-border: rgba(185, 56, 46, 0.3);
+
+  --status-info: #2D6A6E;
+  --status-info-bg: rgba(45, 106, 110, 0.1);
+  --status-info-border: rgba(45, 106, 110, 0.3);
+
+  --terrain-grid-line: rgba(24, 29, 32, 0.045);
+  --terrain-contour-stroke: rgba(184, 93, 59, 0.11);
+  --terrain-shadow: 0 10px 28px -8px rgba(24, 29, 32, 0.1);
 }
 
 /* Lenis Smooth Scroll Configuration */
@@ -73,7 +148,7 @@ html.lenis, html.lenis body {
 /* Typography Utilities */
 .font-terrain-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .font-terrain-serif {
@@ -84,16 +159,15 @@ html.lenis, html.lenis body {
 .terrain-panel {
   background: var(--surface-base);
   border: 1px solid var(--color-border-subtle);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .terrain-card {
   background: var(--surface-card);
   border: 1px solid var(--color-border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  box-shadow: var(--terrain-shadow);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .terrain-card:hover {
@@ -104,40 +178,39 @@ html.lenis, html.lenis body {
 .terrain-card-elevated {
   background: var(--surface-card);
   border: 1px solid var(--color-border-default);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--color-border-subtle);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--terrain-shadow), 0 0 0 1px var(--color-border-subtle);
 }
 
 /* Interactive Components */
 .terrain-input {
   background: var(--surface-input);
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--color-border-default);
   color: var(--color-text-primary);
-  font-family: ui-monospace, monospace;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.terrain-input::placeholder {
+  color: var(--color-text-tertiary);
 }
 
 .terrain-input:focus {
   outline: none;
-  border-color: var(--color-accent-lime);
-  box-shadow: 0 0 0 1px var(--color-accent-lime);
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 2px var(--color-accent-primary-soft);
 }
 
 .terrain-btn-primary {
-  background-color: var(--color-accent-lime);
-  color: #0C1311;
-  font-weight: 700;
-  font-family: ui-monospace, monospace;
-  letter-spacing: 0.05em;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(188, 227, 120, 0.22);
+  background-color: var(--color-accent-primary);
+  color: var(--color-accent-primary-contrast);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 10px var(--color-accent-primary-soft);
 }
 
 .terrain-btn-primary:hover:not(:disabled) {
-  background-color: #CFEFA0;
+  background-color: var(--color-accent-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(188, 227, 120, 0.32);
 }
 
 .terrain-btn-primary:active:not(:disabled) {
@@ -145,17 +218,16 @@ html.lenis, html.lenis body {
 }
 
 .terrain-btn-secondary {
-  background: rgba(22, 34, 30, 0.6);
+  background: var(--color-bg-surface);
   border: 1px solid var(--color-border-default);
   color: var(--color-text-primary);
-  font-family: ui-monospace, monospace;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .terrain-btn-secondary:hover:not(:disabled) {
-  background: rgba(32, 48, 42, 0.85);
-  border-color: var(--color-accent-lime);
-  color: var(--color-accent-lime);
+  background: var(--surface-card-hover);
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
 }
 
 /* Subtle HUD Accent Notch */
@@ -167,41 +239,24 @@ html.lenis, html.lenis body {
   content: "";
   position: absolute;
   top: -1px;
-  left: 12px;
+  left: 14px;
   width: 24px;
   height: 2px;
-  background-color: var(--color-accent-lime);
+  background-color: var(--color-accent-primary);
 }
 
-/* Thermal Liquid Floating Animations */
-@keyframes thermalDriftA {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  50% {
-    transform: translate(45px, -35px) scale(1.08);
-  }
-  100% {
-    transform: translate(-35px, 25px) scale(0.95);
-  }
-}
-
-@keyframes thermalDriftB {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  50% {
-    transform: translate(-40px, 30px) scale(0.92);
-  }
-  100% {
-    transform: translate(30px, -45px) scale(1.06);
-  }
+/* Architectural Cartography Grid Overlay */
+.terrain-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--terrain-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--terrain-grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 @keyframes fadeInUp {
   0% {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   100% {
     opacity: 1;
@@ -210,7 +265,7 @@ html.lenis, html.lenis body {
 }
 
 .animate-fadeInUp {
-  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Reduced Motion Mode Support */

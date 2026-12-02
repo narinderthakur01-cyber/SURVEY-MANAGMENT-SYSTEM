@@ -258,6 +258,7 @@ export const SurveyBuilderPage: React.FC = () => {
         display_order: sIdx + 1,
         questions: s.questions.map((q, qIdx) => ({
           question_text: q.question_text.trim(),
+          description: q.description?.trim() || null,
           question_type: q.question_type,
           is_required: q.is_required,
           display_order: qIdx + 1,
@@ -333,16 +334,16 @@ export const SurveyBuilderPage: React.FC = () => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
         <Loader2 className="w-8 h-8 text-sky-600 animate-spin mb-3" />
-        <p className="text-sm text-slate-500 font-medium">Loading Survey Builder...</p>
+        <p className="text-sm text-[var(--color-text-secondary)] font-medium">Loading Survey Builder...</p>
       </div>
     );
   }
 
   if (!survey || !currentVersion) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-8 text-center max-w-lg mx-auto my-12">
+      <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] p-8 text-center max-w-lg mx-auto my-12">
         <AlertTriangle className="w-10 h-10 text-rose-500 mx-auto mb-3" />
-        <h2 className="text-lg font-bold text-slate-900 mb-2">Survey Not Found</h2>
+        <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-2">Survey Not Found</h2>
         <Link to="/admin/surveys" className="text-sm text-sky-600 font-semibold hover:underline">
           Return to Survey Management
         </Link>
@@ -356,18 +357,18 @@ export const SurveyBuilderPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header & Actions Bar */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-[var(--color-bg-surface)] p-4 sm:p-6 rounded-xl border border-[var(--color-border-subtle)] shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center space-x-3">
             <button
               type="button"
               onClick={() => navigate('/admin/surveys')}
-              className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+              className="p-1.5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)] rounded-lg transition-colors"
               title="Back to surveys"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">{survey.title}</h1>
+            <h1 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight">{survey.title}</h1>
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                 isCurrentPublished
@@ -378,7 +379,7 @@ export const SurveyBuilderPage: React.FC = () => {
               {isCurrentPublished ? '● Published' : '○ Draft'} (v{currentVersion.version_number})
             </span>
           </div>
-          <p className="text-xs text-slate-500 pl-8">
+          <p className="text-xs text-[var(--color-text-secondary)] pl-8">
             {survey.description || 'No description provided.'}
           </p>
         </div>
@@ -419,9 +420,9 @@ export const SurveyBuilderPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsPreviewOpen(true)}
-            className="inline-flex items-center px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg shadow-sm transition-colors"
+            className="inline-flex items-center px-3.5 py-2 border border-[var(--color-border-default)] hover:bg-[var(--color-bg-subtle)] text-[var(--color-text-primary)] text-xs font-semibold rounded-lg shadow-sm transition-colors"
           >
-            <Eye className="w-4 h-4 mr-1.5 text-slate-500" />
+            <Eye className="w-4 h-4 mr-1.5 text-[var(--color-text-secondary)]" />
             Live Preview
           </button>
 
@@ -430,7 +431,7 @@ export const SurveyBuilderPage: React.FC = () => {
             type="button"
             onClick={handleSaveDraft}
             disabled={isSaving}
-            className="inline-flex items-center px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50"
+            className="inline-flex items-center px-4 py-2 bg-[var(--color-accent-primary)] text-[var(--color-accent-primary-contrast)] hover:bg-[var(--color-accent-primary-hover)] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4 mr-1.5" />
             {isSaving ? 'Saving...' : 'Save Draft'}
@@ -485,7 +486,7 @@ export const SurveyBuilderPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-slate-400 hover:text-slate-600"
+            className="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -496,16 +497,16 @@ export const SurveyBuilderPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Sections List (3 cols) */}
         <div className="lg:col-span-3 space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] shadow-sm p-4">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)] flex items-center">
                 <Layers className="w-4 h-4 mr-1.5 text-sky-600" />
                 Sections ({sections.length})
               </h3>
               <button
                 type="button"
                 onClick={handleAddSection}
-                className="p-1 hover:bg-slate-100 text-sky-600 rounded"
+                className="p-1 hover:bg-[var(--color-bg-subtle)] text-sky-600 rounded"
                 title="Add Section"
               >
                 <Plus className="w-4 h-4" />
@@ -520,14 +521,14 @@ export const SurveyBuilderPage: React.FC = () => {
                   className={`px-3 py-2.5 rounded-lg text-xs font-medium cursor-pointer transition-colors flex items-center justify-between ${
                     activeSectionIndex === idx
                       ? 'bg-sky-50 text-sky-900 border border-sky-300 font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50 border border-transparent'
+                      : 'text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)] border border-transparent'
                   }`}
                 >
                   <div className="truncate pr-2">
                     <span>{idx + 1}. </span>
                     <span>{sec.title}</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 bg-white/80 px-1.5 py-0.5 rounded border border-slate-200">
+                  <span className="text-[10px] text-[var(--color-text-tertiary)] bg-[var(--color-bg-surface)] px-1.5 py-0.5 rounded border border-[var(--color-border-subtle)]">
                     {sec.questions.length}
                   </span>
                 </div>
@@ -536,8 +537,8 @@ export const SurveyBuilderPage: React.FC = () => {
           </div>
 
           {/* Quick Palette: Question Types */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+          <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] shadow-sm p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-3">
               Add Question
             </h3>
             <div className="grid grid-cols-1 gap-1.5">
@@ -548,14 +549,14 @@ export const SurveyBuilderPage: React.FC = () => {
                     key={item.type}
                     type="button"
                     onClick={() => handleAddQuestion(item.type)}
-                    className="flex items-center text-left p-2 rounded-lg hover:bg-sky-50 hover:text-sky-900 text-slate-700 transition-colors group"
+                    className="flex items-center text-left p-2 rounded-lg hover:bg-sky-50 hover:text-sky-900 text-[var(--color-text-primary)] transition-colors group"
                   >
-                    <div className="p-1.5 bg-slate-100 group-hover:bg-sky-100 rounded text-slate-600 group-hover:text-sky-600 mr-2.5">
+                    <div className="p-1.5 bg-[var(--color-bg-subtle)] group-hover:bg-sky-100 rounded text-[var(--color-text-secondary)] group-hover:text-sky-600 mr-2.5">
                       <IconComponent className="w-3.5 h-3.5" />
                     </div>
                     <div>
                       <div className="text-xs font-semibold">{item.label}</div>
-                      <div className="text-[10px] text-slate-400">{item.description}</div>
+                      <div className="text-[10px] text-[var(--color-text-tertiary)]">{item.description}</div>
                     </div>
                   </button>
                 );
@@ -569,9 +570,9 @@ export const SurveyBuilderPage: React.FC = () => {
           {activeSection ? (
             <div className="space-y-6">
               {/* Active Section Config Card */}
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+              <div className="bg-[var(--color-bg-surface)] p-5 rounded-xl border border-[var(--color-border-subtle)] shadow-sm space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  <span className="text-xs font-semibold text-[var(--color-text-tertiary)] uppercase tracking-wider">
                     Section {activeSectionIndex + 1} Settings
                   </span>
                   {sections.length > 1 && (
@@ -588,18 +589,18 @@ export const SurveyBuilderPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
                       Section Title
                     </label>
                     <input
                       type="text"
                       value={activeSection.title}
                       onChange={(e) => handleUpdateSectionTitle(activeSectionIndex, e.target.value)}
-                      className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500"
+                      className="w-full px-3 py-1.5 border border-[var(--color-border-default)] rounded-lg text-sm terrain-input focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
                       Section Description (Optional)
                     </label>
                     <input
@@ -607,7 +608,7 @@ export const SurveyBuilderPage: React.FC = () => {
                       value={activeSection.description || ''}
                       onChange={(e) => handleUpdateSectionDesc(activeSectionIndex, e.target.value)}
                       placeholder="Context or instructions for this section..."
-                      className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500"
+                      className="w-full px-3 py-1.5 border border-[var(--color-border-default)] rounded-lg text-sm terrain-input focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                 </div>
@@ -616,12 +617,12 @@ export const SurveyBuilderPage: React.FC = () => {
               {/* Questions in Active Section */}
               <div className="space-y-4">
                 {activeSection.questions.length === 0 ? (
-                  <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center">
-                    <HelpCircle className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                    <h3 className="text-sm font-semibold text-slate-800">
+                  <div className="bg-[var(--color-bg-surface)] rounded-xl border border-dashed border-[var(--color-border-default)] p-12 text-center">
+                    <HelpCircle className="w-10 h-10 text-[var(--color-text-tertiary)] mx-auto mb-3" />
+                    <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
                       No questions in this section yet
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                    <p className="text-xs text-[var(--color-text-secondary)] mt-1 max-w-sm mx-auto">
                       Click any question type in the palette on the left to add your first question.
                     </p>
                   </div>
@@ -633,12 +634,12 @@ export const SurveyBuilderPage: React.FC = () => {
                     return (
                       <div
                         key={q.id || qIdx}
-                        className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4 transition-all hover:border-slate-300"
+                        className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] shadow-sm p-5 space-y-4 transition-all hover:border-[var(--color-border-default)]"
                       >
                         {/* Question Card Header */}
-                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border-subtle)]">
                           <div className="flex items-center space-x-2">
-                            <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center">
+                            <span className="w-6 h-6 rounded-full bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)] font-bold text-xs flex items-center justify-center">
                               {qIdx + 1}
                             </span>
                             <div className="flex items-center text-xs font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded">
@@ -667,7 +668,7 @@ export const SurveyBuilderPage: React.FC = () => {
                                     })
                                   );
                                 }}
-                                className="text-[11px] border border-slate-200 rounded px-1.5 py-0.5 text-slate-600 bg-white mr-1"
+                                className="text-[11px] border border-[var(--color-border-subtle)] rounded px-1.5 py-0.5 text-[var(--color-text-secondary)] bg-[var(--color-bg-surface)] mr-1"
                                 title="Move to section"
                               >
                                 {sections.map((s, si) => (
@@ -715,7 +716,7 @@ export const SurveyBuilderPage: React.FC = () => {
                                   )
                                 );
                               }}
-                              className="p-1 text-slate-500 hover:text-slate-800"
+                              className="p-1 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                               title="Duplicate question"
                             >
                               <Copy className="w-4 h-4" />
@@ -724,7 +725,7 @@ export const SurveyBuilderPage: React.FC = () => {
                               type="button"
                               onClick={() => handleMoveQuestion(qIdx, 'up')}
                               disabled={qIdx === 0}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                              className="p-1 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] disabled:opacity-30"
                               title="Move question up"
                             >
                               <ChevronUp className="w-4 h-4" />
@@ -733,7 +734,7 @@ export const SurveyBuilderPage: React.FC = () => {
                               type="button"
                               onClick={() => handleMoveQuestion(qIdx, 'down')}
                               disabled={qIdx === activeSection.questions.length - 1}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
+                              className="p-1 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] disabled:opacity-30"
                               title="Move question down"
                             >
                               <ChevronDown className="w-4 h-4" />
@@ -752,7 +753,7 @@ export const SurveyBuilderPage: React.FC = () => {
                         {/* Question Text & Controls */}
                         <div className="space-y-3">
                           <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            <label className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
                               Question Text <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -761,7 +762,7 @@ export const SurveyBuilderPage: React.FC = () => {
                               onChange={(e) =>
                                 handleUpdateQuestion(qIdx, { question_text: e.target.value })
                               }
-                              className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500"
+                              className="w-full px-3.5 py-2 border border-[var(--color-border-default)] rounded-lg text-sm terrain-input focus:ring-2 focus:ring-sky-500"
                               placeholder="Enter your question prompt..."
                             />
                             <input
@@ -770,16 +771,16 @@ export const SurveyBuilderPage: React.FC = () => {
                               onChange={(e) =>
                                 handleUpdateQuestion(qIdx, { description: e.target.value })
                               }
-                              className="w-full mt-2 px-3.5 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-600 focus:ring-2 focus:ring-sky-500"
+                              className="w-full mt-2 px-3.5 py-1.5 border border-[var(--color-border-subtle)] rounded-lg text-xs text-[var(--color-text-secondary)] focus:ring-2 focus:ring-sky-500"
                               placeholder="Optional description or interviewer instructions..."
                             />
                           </div>
 
                           {/* Options Editor for Choice Types */}
                           {qConfig?.hasOptions && (
-                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-2">
+                            <div className="bg-[var(--color-bg-subtle)] p-4 rounded-lg border border-[var(--color-border-subtle)] space-y-2">
                               <div className="flex items-center justify-between mb-1">
-                                <label className="text-xs font-semibold text-slate-700">
+                                <label className="text-xs font-semibold text-[var(--color-text-primary)]">
                                   Choices / Options (Minimum 2 required)
                                 </label>
                                 <button
@@ -794,21 +795,21 @@ export const SurveyBuilderPage: React.FC = () => {
 
                               {q.options?.map((opt, optIdx) => (
                                 <div key={optIdx} className="flex items-center space-x-2">
-                                  <span className="text-xs text-slate-400 w-4">{optIdx + 1}.</span>
+                                  <span className="text-xs text-[var(--color-text-tertiary)] w-4">{optIdx + 1}.</span>
                                   <input
                                     type="text"
                                     value={opt.option_text}
                                     onChange={(e) =>
                                       handleUpdateOption(qIdx, optIdx, e.target.value)
                                     }
-                                    className="flex-1 px-3 py-1.5 border border-slate-300 rounded text-xs bg-white focus:ring-2 focus:ring-sky-500"
+                                    className="flex-1 px-3 py-1.5 border border-[var(--color-border-default)] rounded text-xs bg-[var(--color-bg-surface)] focus:ring-2 focus:ring-sky-500"
                                     placeholder="Option text..."
                                   />
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteOption(qIdx, optIdx)}
                                     disabled={q.options.length <= 2}
-                                    className="p-1 text-slate-400 hover:text-rose-600 disabled:opacity-30"
+                                    className="p-1 text-[var(--color-text-tertiary)] hover:text-rose-600 disabled:opacity-30"
                                     title="Delete option"
                                   >
                                     <X className="w-3.5 h-3.5" />
@@ -819,7 +820,7 @@ export const SurveyBuilderPage: React.FC = () => {
                           )}
 
                           {/* Settings Footer: Required Toggle and Validation */}
-                          <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600 border-t border-slate-100">
+                          <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--color-text-secondary)] border-t border-[var(--color-border-subtle)]">
                             <label className="flex items-center space-x-2 cursor-pointer">
                               <input
                                 type="checkbox"
@@ -827,14 +828,14 @@ export const SurveyBuilderPage: React.FC = () => {
                                 onChange={(e) =>
                                   handleUpdateQuestion(qIdx, { is_required: e.target.checked })
                                 }
-                                className="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-500"
+                                className="w-4 h-4 text-sky-600 rounded border-[var(--color-border-default)] focus:ring-sky-500"
                               />
-                              <span className="font-semibold text-slate-700">Mandatory / Required Field</span>
+                              <span className="font-semibold text-[var(--color-text-primary)]">Mandatory / Required Field</span>
                             </label>
 
                             {q.question_type === 'NUMBER' && (
                               <div className="flex items-center space-x-2">
-                                <span className="text-[11px] text-slate-400">Range:</span>
+                                <span className="text-[11px] text-[var(--color-text-tertiary)]">Range:</span>
                                 <input
                                   type="number"
                                   placeholder="Min"
@@ -847,7 +848,7 @@ export const SurveyBuilderPage: React.FC = () => {
                                       },
                                     })
                                   }
-                                  className="w-16 px-2 py-1 border border-slate-300 rounded text-xs"
+                                  className="w-16 px-2 py-1 border border-[var(--color-border-default)] rounded text-xs"
                                 />
                                 <span>-</span>
                                 <input
@@ -862,14 +863,14 @@ export const SurveyBuilderPage: React.FC = () => {
                                       },
                                     })
                                   }
-                                  className="w-16 px-2 py-1 border border-slate-300 rounded text-xs"
+                                  className="w-16 px-2 py-1 border border-[var(--color-border-default)] rounded text-xs"
                                 />
                               </div>
                             )}
 
                             {['SHORT_TEXT', 'LONG_TEXT'].includes(q.question_type) && (
                               <div className="flex items-center space-x-2">
-                                <span className="text-[11px] text-slate-400">Max Length:</span>
+                                <span className="text-[11px] text-[var(--color-text-tertiary)]">Max Length:</span>
                                 <input
                                   type="number"
                                   placeholder="Characters"
@@ -882,7 +883,7 @@ export const SurveyBuilderPage: React.FC = () => {
                                       },
                                     })
                                   }
-                                  className="w-20 px-2 py-1 border border-slate-300 rounded text-xs"
+                                  className="w-20 px-2 py-1 border border-[var(--color-border-default)] rounded text-xs"
                                 />
                               </div>
                             )}
@@ -895,8 +896,8 @@ export const SurveyBuilderPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
-              <p className="text-sm text-slate-500">Please select or add a section.</p>
+            <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] p-12 text-center">
+              <p className="text-sm text-[var(--color-text-secondary)]">Please select or add a section.</p>
             </div>
           )}
         </div>
@@ -904,20 +905,20 @@ export const SurveyBuilderPage: React.FC = () => {
 
       {/* Modal: Live Interactive Preview */}
       {isPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-slate-50 rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full my-8 overflow-hidden animate-in fade-in zoom-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-accent-primary)] text-[var(--color-accent-primary-contrast)]/60 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="bg-[var(--color-bg-subtle)] rounded-2xl shadow-2xl border border-[var(--color-border-subtle)] max-w-3xl w-full my-8 overflow-hidden animate-in fade-in zoom-in duration-150">
             {/* Preview Modal Header */}
-            <div className="bg-white px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 z-10">
+            <div className="bg-[var(--color-bg-surface)] px-6 py-4 border-b border-[var(--color-border-subtle)] flex items-center justify-between sticky top-0 z-10">
               <div className="flex items-center space-x-2">
                 <Eye className="w-5 h-5 text-sky-600" />
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-[var(--color-text-primary)]">
                   Live Survey Preview • {survey.title}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsPreviewOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+                className="p-1 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] rounded-lg hover:bg-[var(--color-bg-subtle)]"
               >
                 <X className="w-5 h-5" />
               </button>

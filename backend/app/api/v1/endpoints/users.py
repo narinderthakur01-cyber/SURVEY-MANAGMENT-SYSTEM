@@ -1,6 +1,7 @@
 import uuid
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_db, get_current_user, require_admin
 from app.core.security import get_password_hash
@@ -60,13 +61,17 @@ def create_user(
 
 @router.get("", response_model=list[UserRead])
 def list_users(
+    response: Response,
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
     role_name: str | None = None,
+    search: str | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=500),
 ):
     """
     List users:
-    - Admin: can view all users.
+    - Admin: can view all users with optional role/search filtering and pagination.
     - Supervisor: can view workers in their authorized teams.
     - Worker: unauthorized.
     """
@@ -74,7 +79,14 @@ def list_users(
         query = db.query(User).options(joinedload(User.role))
         if role_name:
             query = query.join(Role).filter(Role.name == role_name.upper())
-        return query.all()
+        if search and search.strip():
+            term = f"%{search.strip()}%"
+            query = query.filter(
+                or_(User.full_name.ilike(term), User.email.ilike(term))
+            )
+        total = query.count()
+        response.headers["X-Total-Count"] = str(total)
+        return query.order_by(User.created_at.desc()).offset(skip).limit(limit).all()
 
     if current_user.role.name == "SUPERVISOR":
         # Supervisor can only view workers belonging to teams they supervise
@@ -89,12 +101,19 @@ def list_users(
         ]
         # Include the supervisor themselves and their team workers
         allowed_ids = set(worker_ids + [current_user.id])
-        return (
+        query = (
             db.query(User)
             .options(joinedload(User.role))
             .filter(User.id.in_(allowed_ids))
-            .all()
         )
+        if search and search.strip():
+            term = f"%{search.strip()}%"
+            query = query.filter(
+                or_(User.full_name.ilike(term), User.email.ilike(term))
+            )
+        total = query.count()
+        response.headers["X-Total-Count"] = str(total)
+        return query.order_by(User.created_at.desc()).offset(skip).limit(limit).all()
 
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,

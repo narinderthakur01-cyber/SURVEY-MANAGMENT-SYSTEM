@@ -45,6 +45,17 @@ from app.models.tracking import (
     WorkerLocation,
     TrackingSessionStatus,
 )
+from app.models.v2_platform import (
+    SurveyAttachment,
+    PasswordResetToken,
+    AssistantConversation,
+    AssistantMessage,
+    AssistantKnowledgeArticle,
+    SupportTicket,
+    SupportTicketMessage,
+    SupportTicketAttachment,
+    SupportTicketEvent,
+)
 
 __all__ = [
     "Role",
@@ -84,4 +95,13 @@ __all__ = [
     "TrackingSession",
     "WorkerLocation",
     "TrackingSessionStatus",
+    "SurveyAttachment",
+    "PasswordResetToken",
+    "AssistantConversation",
+    "AssistantMessage",
+    "AssistantKnowledgeArticle",
+    "SupportTicket",
+    "SupportTicketMessage",
+    "SupportTicketAttachment",
+    "SupportTicketEvent",
 ]

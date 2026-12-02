@@ -1,6 +1,7 @@
+/// <reference types="vite/client" />
 import { TokenResponse } from '../types/auth';
 
-const BASE_URL = '/api/v1';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let isRefreshing = false;
 let failedQueue: Array<{

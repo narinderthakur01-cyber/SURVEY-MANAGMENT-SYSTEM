@@ -306,7 +306,7 @@ export const AdminTaskManagementPage: React.FC = () => {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="terrain-card p-5 rounded-2xl border border-[#2C3E34]/60 flex items-center justify-between">
           <div>
             <p className="text-[11px] uppercase tracking-wider text-[#A7B5AB]">Total Tasks</p>

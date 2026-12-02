@@ -304,6 +304,59 @@ def create_public_link(
     )
 
 
+@router.delete("/{survey_id}", status_code=status.HTTP_200_OK)
+def delete_draft_survey(
+    survey_id: uuid.UUID,
+    current_user: Annotated[User, Depends(require_survey_creator)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """
+    Permanently delete a draft survey that has no published versions, tasks, or responses.
+    """
+    from app.models.survey import Survey, SurveyVersion, SurveyVersionStatus
+    from app.models.task import Task
+    from app.models.response import SurveyResponse
+    from app.services.governance_service import GovernanceService
+
+    survey = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_edit_access(db, survey, current_user)
+
+    version_ids = [v.id for v in survey.versions]
+    has_published = any(v.status == SurveyVersionStatus.PUBLISHED.value for v in survey.versions)
+    if has_published:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Published surveys cannot be deleted. Archive the survey instead.",
+        )
+
+    if version_ids:
+        task_count = db.query(Task).filter(Task.survey_version_id.in_(version_ids)).count()
+        if task_count > 0:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Cannot delete a survey linked to existing field tasks.",
+            )
+        resp_count = db.query(SurveyResponse).filter(SurveyResponse.survey_version_id.in_(version_ids)).count()
+        if resp_count > 0:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Cannot delete a survey with submitted responses.",
+            )
+
+    title = survey.title
+    db.delete(survey)
+    db.commit()
+    GovernanceService.log_audit(
+        db,
+        current_user,
+        "SURVEY_DRAFT_DELETED",
+        "survey",
+        str(survey_id),
+        {"title": title},
+    )
+    return {"deleted": True, "survey_id": str(survey_id)}
+
+
 @router.get("/public/{slug}", response_model=SurveyVersionRead)
 def get_survey_by_public_link(
     slug: str,

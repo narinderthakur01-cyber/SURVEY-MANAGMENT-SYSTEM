@@ -1,6 +1,7 @@
 import uuid
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_db, get_current_user, require_admin
 from app.models.team import Team
@@ -66,8 +67,12 @@ def create_team(
 
 @router.get("", response_model=list[TeamRead])
 def list_teams(
+    response: Response,
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    search: str | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=500),
 ):
     """
     List teams:
@@ -76,30 +81,32 @@ def list_teams(
     - Worker: view teams they are a member of.
     """
     if current_user.role.name == "ADMIN":
-        return (
-            db.query(Team)
-            .options(joinedload(Team.supervisor), joinedload(Team.members).joinedload(TeamMember.user))
-            .all()
+        query = db.query(Team).options(
+            joinedload(Team.supervisor), joinedload(Team.members).joinedload(TeamMember.user)
         )
-
-    if current_user.role.name == "SUPERVISOR":
-        return (
+    elif current_user.role.name == "SUPERVISOR":
+        query = (
             db.query(Team)
             .options(joinedload(Team.supervisor), joinedload(Team.members).joinedload(TeamMember.user))
             .filter(Team.supervisor_id == current_user.id)
-            .all()
+        )
+    else:
+        member_team_ids = [
+            m.team_id for m in db.query(TeamMember.team_id).filter(TeamMember.user_id == current_user.id).all()
+        ]
+        query = (
+            db.query(Team)
+            .options(joinedload(Team.supervisor))
+            .filter(Team.id.in_(member_team_ids))
         )
 
-    # Worker: teams where they are a member
-    member_team_ids = [
-        m.team_id for m in db.query(TeamMember.team_id).filter(TeamMember.user_id == current_user.id).all()
-    ]
-    return (
-        db.query(Team)
-        .options(joinedload(Team.supervisor))
-        .filter(Team.id.in_(member_team_ids))
-        .all()
-    )
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.filter(or_(Team.name.ilike(term), Team.description.ilike(term)))
+
+    total = query.count()
+    response.headers["X-Total-Count"] = str(total)
+    return query.order_by(Team.created_at.desc()).offset(skip).limit(limit).all()
 
 
 @router.get("/{team_id}", response_model=TeamRead)

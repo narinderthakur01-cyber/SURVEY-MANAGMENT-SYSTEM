@@ -19,6 +19,7 @@ import {
   AlertCircle,
   Archive,
   RotateCcw,
+  Trash2,
 } from 'lucide-react';
 
 export const SurveyListPage: React.FC = () => {
@@ -32,6 +33,9 @@ export const SurveyListPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'PUBLISHED' | 'DRAFT'>('ALL');
   const [showArchived, setShowArchived] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Survey | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // New survey modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -124,6 +128,21 @@ export const SurveyListPage: React.FC = () => {
     navigator.clipboard.writeText(fullUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleConfirmDeleteDraft = async () => {
+    if (!deleteTarget) return;
+    try {
+      setIsDeleting(true);
+      setDeleteError(null);
+      await api.delete(`/surveys/${deleteTarget.id}`);
+      setSurveys((prev) => prev.filter((s) => s.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch (err: any) {
+      setDeleteError(err.response?.data?.detail || 'Failed to delete draft survey.');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const filteredSurveys = surveys.filter((s) => {
@@ -343,6 +362,20 @@ export const SurveyListPage: React.FC = () => {
                       >
                         {survey.is_archived ? <RotateCcw className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
                       </button>
+                      {!isPublished && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeleteError(null);
+                            setDeleteTarget(survey);
+                          }}
+                          className="inline-flex items-center text-xs text-[#A7B5AB] hover:text-rose-400"
+                          title="Delete Draft Survey"
+                          aria-label={`Delete draft survey ${survey.title}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <span className="text-xs text-[#6F8276]">View Only</span>
@@ -538,6 +571,47 @@ export const SurveyListPage: React.FC = () => {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Delete Draft Survey Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete draft survey"
+        >
+          <div className="terrain-card-elevated rounded-2xl w-full max-w-md p-6 border border-[var(--color-border-default)] font-terrain-mono">
+            <h3 className="text-base font-bold text-[var(--color-text-primary)] mb-2">
+              Delete Draft Survey?
+            </h3>
+            <p className="text-xs text-[var(--color-text-secondary)] mb-4">
+              Permanently remove <strong className="text-[var(--color-text-primary)]">{deleteTarget.title}</strong>? This only works for unreferenced drafts and cannot be undone.
+            </p>
+            {deleteError && (
+              <div className="mb-4 p-3 rounded-xl bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-xs text-[var(--status-error)]">
+                {deleteError}
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteDraft}
+                disabled={isDeleting}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-50"
+              >
+                {isDeleting ? 'Deleting...' : 'Delete Draft'}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -31,6 +31,7 @@ export const LiveTrackingPage: React.FC = () => {
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<{ [workerId: string]: L.Marker }>({});
   const polylineRef = useRef<L.Polyline | null>(null);
+  const hasInitialFitRef = useRef<boolean>(false);
 
   const fetchLiveLocations = async (showLoading = false) => {
     try {
@@ -171,9 +172,10 @@ export const LiveTrackingPage: React.FC = () => {
       }
     });
 
-    // Auto-fit bounds if we have points and not zoomed in on a specific worker
-    if (latLngBounds.length > 0 && !selectedWorkerId) {
+    // Auto-fit bounds only on initial load so polling preserves user zoom/pan
+    if (latLngBounds.length > 0 && !selectedWorkerId && !hasInitialFitRef.current) {
       map.fitBounds(L.latLngBounds(latLngBounds), { padding: [50, 50], maxZoom: 15 });
+      hasInitialFitRef.current = true;
     }
   }, [workers, selectedTeamFilter]);
 
@@ -298,7 +300,7 @@ export const LiveTrackingPage: React.FC = () => {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="terrain-card p-4 rounded-2xl border border-[#2C3E34]/60 flex items-center justify-between">
           <div>
             <p className="text-[11px] uppercase tracking-wider text-[#A7B5AB]">Active in Field</p>

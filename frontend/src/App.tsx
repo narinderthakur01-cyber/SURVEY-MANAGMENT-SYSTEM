@@ -1,36 +1,72 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { SupervisorDashboard } from './pages/supervisor/SupervisorDashboard';
-import { SurveyListPage } from './pages/admin/SurveyListPage';
-import { SurveyBuilderPage } from './pages/admin/SurveyBuilderPage';
-import { AdminTaskManagementPage } from './pages/admin/AdminTaskManagementPage';
-import { LiveTrackingPage } from './pages/admin/LiveTrackingPage';
-import { WorkerTaskDashboard } from './pages/worker/WorkerTaskDashboard';
-import { TaskExecutionPage } from './pages/worker/TaskExecutionPage';
-import { PublicSurveyPage } from './pages/public/PublicSurveyPage';
-import { LandingPage } from './pages/public/LandingPage';
-import { ResponsesPage } from './pages/admin/ResponsesPage';
-import { AnalyticsPage } from './pages/admin/AnalyticsPage';
-import { AuditSettingsPage } from './pages/admin/AuditSettingsPage';
-import { NotificationsPage } from './pages/NotificationsPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { Loader2 } from 'lucide-react';
 
-// Dynamic redirect component based on user role
+const LandingPage = lazy(() =>
+  import('./pages/public/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const PublicSurveyPage = lazy(() =>
+  import('./pages/public/PublicSurveyPage').then((m) => ({ default: m.PublicSurveyPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const AdminDashboard = lazy(() =>
+  import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const SupervisorDashboard = lazy(() =>
+  import('./pages/supervisor/SupervisorDashboard').then((m) => ({ default: m.SupervisorDashboard }))
+);
+const SurveyListPage = lazy(() =>
+  import('./pages/admin/SurveyListPage').then((m) => ({ default: m.SurveyListPage }))
+);
+const SurveyBuilderPage = lazy(() =>
+  import('./pages/admin/SurveyBuilderPage').then((m) => ({ default: m.SurveyBuilderPage }))
+);
+const AdminTaskManagementPage = lazy(() =>
+  import('./pages/admin/AdminTaskManagementPage').then((m) => ({ default: m.AdminTaskManagementPage }))
+);
+const LiveTrackingPage = lazy(() =>
+  import('./pages/admin/LiveTrackingPage').then((m) => ({ default: m.LiveTrackingPage }))
+);
+const WorkerTaskDashboard = lazy(() =>
+  import('./pages/worker/WorkerTaskDashboard').then((m) => ({ default: m.WorkerTaskDashboard }))
+);
+const TaskExecutionPage = lazy(() =>
+  import('./pages/worker/TaskExecutionPage').then((m) => ({ default: m.TaskExecutionPage }))
+);
+const ResponsesPage = lazy(() =>
+  import('./pages/admin/ResponsesPage').then((m) => ({ default: m.ResponsesPage }))
+);
+const AnalyticsPage = lazy(() =>
+  import('./pages/admin/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+);
+const AuditSettingsPage = lazy(() =>
+  import('./pages/admin/AuditSettingsPage').then((m) => ({ default: m.AuditSettingsPage }))
+);
+const NotificationsPage = lazy(() =>
+  import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+);
+const SupportTicketsPage = lazy(() =>
+  import('./pages/SupportTicketsPage').then((m) => ({ default: m.SupportTicketsPage }))
+);
+
+const PageLoader: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg-base)]">
+    <Loader2 className="w-8 h-8 text-[var(--color-accent-primary)] animate-spin" />
+  </div>
+);
+
 const RootRedirect: React.FC = () => {
   const { user, isAuthenticated, isLoading } = useAuthStore();
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0C1311]">
-        <Loader2 className="w-8 h-8 text-[#BCE378] animate-spin" />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!isAuthenticated || !user) {
@@ -58,220 +94,223 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Public Login Route */}
-        <Route path="/login" element={<LoginPage />} />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/s/:slug" element={<PublicSurveyPage />} />
 
-        {/* Public Respondent Survey Route */}
-        <Route path="/s/:slug" element={<PublicSurveyPage />} />
+          <Route
+            path="/admin/surveys"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+                <Layout>
+                  <SurveyListPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Surveys List Route (Admin & Supervisor) */}
-        <Route
-          path="/admin/surveys"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
-              <Layout>
-                <SurveyListPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin/surveys/:surveyId/builder"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+                <Layout>
+                  <SurveyBuilderPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Survey Builder Route (Admin & authorized Supervisor) */}
-        <Route
-          path="/admin/surveys/:surveyId/builder"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
-              <Layout>
-                <SurveyBuilderPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin/responses"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+                <Layout>
+                  <ResponsesPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/supervisor/responses"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <ResponsesPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Responses & Quality Flags (Admin & Supervisor) */}
-        <Route
-          path="/admin/responses"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
-              <Layout>
-                <ResponsesPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/supervisor/responses"
-          element={
-            <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <ResponsesPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin/analytics"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+                <Layout>
+                  <AnalyticsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/supervisor/analytics"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <AnalyticsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Analytics & Reports (Admin & Supervisor) */}
-        <Route
-          path="/admin/analytics"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
-              <Layout>
-                <AnalyticsPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/supervisor/analytics"
-          element={
-            <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <AnalyticsPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin/audit"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <Layout>
+                  <AuditSettingsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Audit & Settings (Admin Only) */}
-        <Route
-          path="/admin/audit"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN']}>
-              <Layout>
-                <AuditSettingsPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin/support"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <Layout>
+                  <SupportTicketsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Notifications (All Authenticated Roles) */}
-        <Route
-          path="/notifications"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'WORKER']}>
-              <Layout>
-                <NotificationsPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/support"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'WORKER']}>
+                <Layout>
+                  <SupportTicketsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Tasks Management Route (Admin & Supervisor) */}
-        <Route
-          path="/admin/tasks"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
-              <Layout>
-                <AdminTaskManagementPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/supervisor/tasks"
-          element={
-            <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <AdminTaskManagementPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'WORKER']}>
+                <Layout>
+                  <NotificationsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Live Tracking Map (Admin & Supervisor) */}
-        <Route
-          path="/admin/tracking"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
-              <Layout>
-                <LiveTrackingPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/supervisor/tracking"
-          element={
-            <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <LiveTrackingPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin/tasks"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+                <Layout>
+                  <AdminTaskManagementPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/supervisor/tasks"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <AdminTaskManagementPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Worker Tasks Portal & Survey Execution */}
-        <Route
-          path="/worker/tasks"
-          element={
-            <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <WorkerTaskDashboard />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/worker/tasks/:taskId/execute"
-          element={
-            <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <TaskExecutionPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin/tracking"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+                <Layout>
+                  <LiveTrackingPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/supervisor/tracking"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <LiveTrackingPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Admin Portal */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allowedRoles={['ADMIN']}>
-              <Layout>
-                <AdminDashboard />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/worker/tasks"
+            element={
+              <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <WorkerTaskDashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/worker/tasks/:taskId/execute"
+            element={
+              <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <TaskExecutionPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Supervisor Portal */}
-        <Route
-          path="/supervisor"
-          element={
-            <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <SupervisorDashboard />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <Layout>
+                  <AdminDashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Worker Portal */}
-        <Route
-          path="/worker"
-          element={
-            <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
-              <Layout>
-                <WorkerTaskDashboard />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/supervisor"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <SupervisorDashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Access Denied Route */}
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route
+            path="/worker"
+            element={
+              <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
+                <Layout>
+                  <WorkerTaskDashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Public 3D Landing Page */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/landing" element={<LandingPage />} />
-
-        {/* Dynamic Authenticated Redirect */}
-        <Route path="/app" element={<RootRedirect />} />
-
-        {/* Fallback Route */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/landing" element={<LandingPage />} />
+          <Route path="/app" element={<RootRedirect />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
