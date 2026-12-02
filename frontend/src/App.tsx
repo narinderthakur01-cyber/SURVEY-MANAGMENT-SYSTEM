@@ -14,6 +14,10 @@ import { WorkerTaskDashboard } from './pages/worker/WorkerTaskDashboard';
 import { TaskExecutionPage } from './pages/worker/TaskExecutionPage';
 import { PublicSurveyPage } from './pages/public/PublicSurveyPage';
 import { LandingPage } from './pages/public/LandingPage';
+import { ResponsesPage } from './pages/admin/ResponsesPage';
+import { AnalyticsPage } from './pages/admin/AnalyticsPage';
+import { AuditSettingsPage } from './pages/admin/AuditSettingsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { Loader2 } from 'lucide-react';
 
@@ -73,13 +77,81 @@ export default function App() {
           }
         />
 
-        {/* Survey Builder Route (Admin Only) */}
+        {/* Survey Builder Route (Admin & authorized Supervisor) */}
         <Route
           path="/admin/surveys/:surveyId/builder"
           element={
-            <ProtectedRoute allowedRoles={['ADMIN']}>
+            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
               <Layout>
                 <SurveyBuilderPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Responses & Quality Flags (Admin & Supervisor) */}
+        <Route
+          path="/admin/responses"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <Layout>
+                <ResponsesPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/supervisor/responses"
+          element={
+            <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+              <Layout>
+                <ResponsesPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Analytics & Reports (Admin & Supervisor) */}
+        <Route
+          path="/admin/analytics"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <Layout>
+                <AnalyticsPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/supervisor/analytics"
+          element={
+            <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+              <Layout>
+                <AnalyticsPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Audit & Settings (Admin Only) */}
+        <Route
+          path="/admin/audit"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <Layout>
+                <AuditSettingsPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Notifications (All Authenticated Roles) */}
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR', 'WORKER']}>
+              <Layout>
+                <NotificationsPage />
               </Layout>
             </ProtectedRoute>
           }

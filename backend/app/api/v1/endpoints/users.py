@@ -48,6 +48,8 @@ def create_user(
         phone_number=user_in.phone_number.strip() if user_in.phone_number else None,
         role_id=user_in.role_id,
         is_active=True,
+        can_create_surveys=user_in.can_create_surveys if role.name in ("ADMIN", "SUPERVISOR") else False,
+        can_publish_surveys=user_in.can_publish_surveys if role.name in ("ADMIN", "SUPERVISOR") else False,
     )
     db.add(new_user)
     db.commit()
@@ -183,6 +185,17 @@ def update_user(
                 detail="Specified role_id does not exist",
             )
         target_user.role_id = user_update.role_id
+
+    if user_update.can_create_surveys is not None or user_update.can_publish_surveys is not None:
+        if not is_admin:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only administrators can modify survey permissions",
+            )
+        if user_update.can_create_surveys is not None:
+            target_user.can_create_surveys = user_update.can_create_surveys
+        if user_update.can_publish_surveys is not None:
+            target_user.can_publish_surveys = user_update.can_publish_surveys
 
     if user_update.full_name is not None:
         target_user.full_name = user_update.full_name.strip()

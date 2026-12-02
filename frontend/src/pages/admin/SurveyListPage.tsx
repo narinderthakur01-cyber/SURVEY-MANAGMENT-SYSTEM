@@ -17,17 +17,21 @@ import {
   Layers,
   Sparkles,
   AlertCircle,
+  Archive,
+  RotateCcw,
 } from 'lucide-react';
 
 export const SurveyListPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const isAdmin = user?.role?.name === 'ADMIN';
+  const canAuthor = isAdmin || Boolean(user?.can_create_surveys);
 
   const [surveys, setSurveys] = useState<Survey[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'PUBLISHED' | 'DRAFT'>('ALL');
+  const [showArchived, setShowArchived] = useState(false);
 
   // New survey modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -47,7 +51,7 @@ export const SurveyListPage: React.FC = () => {
   const fetchSurveys = async () => {
     try {
       setIsLoading(true);
-      const res = await api.get<Survey[]>('/surveys');
+      const res = await api.get<Survey[]>(`/surveys?include_archived=${showArchived}`);
       setSurveys(res.data);
     } catch (err: any) {
       console.error('Failed to fetch surveys', err);
@@ -58,7 +62,17 @@ export const SurveyListPage: React.FC = () => {
 
   useEffect(() => {
     fetchSurveys();
-  }, []);
+  }, [showArchived]);
+
+  const handleDuplicateSurvey = async (surveyId: string) => {
+    await api.post(`/surveys/${surveyId}/duplicate`);
+    await fetchSurveys();
+  };
+
+  const handleToggleArchive = async (survey: Survey) => {
+    await api.post(`/surveys/${survey.id}/${survey.is_archived ? 'restore' : 'archive'}`);
+    await fetchSurveys();
+  };
 
   const handleCreateSurvey = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,7 +161,7 @@ export const SurveyListPage: React.FC = () => {
             </p>
           </div>
 
-          {isAdmin && (
+          {canAuthor && (
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
@@ -222,6 +236,14 @@ export const SurveyListPage: React.FC = () => {
               {status}
             </button>
           ))}
+          <label className="flex items-center gap-1.5 text-[#A7B5AB] ml-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showArchived}
+              onChange={(e) => setShowArchived(e.target.checked)}
+            />
+            <span>Archived</span>
+          </label>
         </div>
       </div>
 
@@ -294,16 +316,34 @@ export const SurveyListPage: React.FC = () => {
                 </div>
 
                 {/* Card Actions Footer */}
-                <div className="bg-[#101916]/80 px-5 py-3 border-t border-[#2C3E34]/60 flex items-center justify-between font-mono text-xs">
-                  {isAdmin ? (
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/admin/surveys/${survey.id}/builder`)}
-                      className="inline-flex items-center text-xs font-semibold text-[#BCE378] hover:text-[#CFEFA0] transition-colors"
-                    >
-                      <Edit3 className="w-3.5 h-3.5 mr-1" />
-                      Open Builder
-                    </button>
+                <div className="bg-[#101916]/80 px-5 py-3 border-t border-[#2C3E34]/60 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  {canAuthor ? (
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/admin/surveys/${survey.id}/builder`)}
+                        className="inline-flex items-center text-xs font-semibold text-[#BCE378] hover:text-[#CFEFA0] transition-colors"
+                      >
+                        <Edit3 className="w-3.5 h-3.5 mr-1" />
+                        Studio
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDuplicateSurvey(survey.id)}
+                        className="inline-flex items-center text-xs text-[#A7B5AB] hover:text-[#F4F1EA]"
+                        title="Duplicate Survey"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleArchive(survey)}
+                        className="inline-flex items-center text-xs text-[#A7B5AB] hover:text-[#E59F3B]"
+                        title={survey.is_archived ? 'Restore Survey' : 'Archive Survey'}
+                      >
+                        {survey.is_archived ? <RotateCcw className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
                   ) : (
                     <span className="text-xs text-[#6F8276]">View Only</span>
                   )}

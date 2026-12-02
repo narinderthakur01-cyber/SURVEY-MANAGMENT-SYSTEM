@@ -16,6 +16,10 @@ import {
   Globe,
   Radio,
   Briefcase,
+  BarChart3,
+  Inbox,
+  Bell,
+  ShieldCheck,
 } from 'lucide-react';
 import { TerrainAtmosphere } from './landing/TerrainAtmosphere';
 
@@ -96,6 +100,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             to: role === 'ADMIN' ? '/admin/tasks' : '/supervisor/tasks',
             icon: ClipboardList,
           },
+          {
+            label: 'Responses',
+            to: role === 'ADMIN' ? '/admin/responses' : '/supervisor/responses',
+            icon: Inbox,
+          },
         ],
       });
     }
@@ -126,6 +135,30 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         title: 'Workforce',
         items: workforceItems,
       });
+
+      sections.push({
+        title: 'Insights',
+        items: [
+          {
+            label: 'Analytics',
+            to: role === 'ADMIN' ? '/admin/analytics' : '/supervisor/analytics',
+            icon: BarChart3,
+          },
+        ],
+      });
+    }
+
+    if (role === 'ADMIN') {
+      sections.push({
+        title: 'Administration',
+        items: [
+          {
+            label: 'Audit & Settings',
+            to: '/admin/audit',
+            icon: ShieldCheck,
+          },
+        ],
+      });
     }
 
     // Worker specific
@@ -141,6 +174,16 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         ],
       });
     }
+
+    sections.push({
+      items: [
+        {
+          label: 'Notifications',
+          to: '/notifications',
+          icon: Bell,
+        },
+      ],
+    });
 
     return sections;
   };

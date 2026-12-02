@@ -203,6 +203,16 @@ class TaskService:
                 notes="Initial task assignment",
             )
             db.add(assignment)
+            from app.models.governance import Notification
+            db.add(
+                Notification(
+                    user_id=task.assigned_worker_id,
+                    title="New Field Task Assigned",
+                    message=f"You have been assigned to '{task.title}'.",
+                    category="TASK",
+                    link_url="/worker/tasks",
+                )
+            )
 
         db.commit()
         db.refresh(task)
@@ -463,7 +473,16 @@ class TaskService:
         return TaskService.get_task(db, task.id, current_user)
 
     @staticmethod
-    def complete_task(db: Session, task_id: uuid.UUID, complete_in: TaskComplete, current_user: User) -> TaskRead:
+    def complete_task(
+        db: Session,
+        task_id: uuid.UUID,
+        complete_in: TaskComplete,
+        current_user: User,
+        client_submission_id: str | None = None,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        source: str = "WORKER_TASK",
+    ) -> TaskRead:
         """Worker completes the survey and submits response data."""
         task = db.query(Task).filter(Task.id == task_id).first()
         if not task:
@@ -489,6 +508,18 @@ class TaskService:
         task.completed_at = now
         task.survey_response_data = complete_in.survey_response_data
         task.completion_notes = complete_in.completion_notes.strip() if complete_in.completion_notes else None
+
+        # Record structured SurveyResponse and evaluate quality flags
+        from app.services.response_service import ResponseService
+        ResponseService.record_task_response(
+            db,
+            task=task,
+            answers=complete_in.survey_response_data,
+            client_submission_id=client_submission_id,
+            latitude=latitude,
+            longitude=longitude,
+            source=source,
+        )
 
         # Auto-terminate active tracking sessions upon task completion
         from app.services.tracking_service import TrackingService

@@ -75,3 +75,33 @@ def require_roles(*allowed_roles: str):
 # Convenient role-specific dependencies
 require_admin = require_roles("ADMIN")
 require_supervisor_or_admin = require_roles("ADMIN", "SUPERVISOR")
+
+
+def require_survey_creator(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> User:
+    if not current_user.role:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Role missing")
+    if current_user.role.name == "ADMIN":
+        return current_user
+    if current_user.role.name == "SUPERVISOR" and current_user.can_create_surveys:
+        return current_user
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Operation not permitted. Survey creation permission required.",
+    )
+
+
+def require_survey_publisher(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> User:
+    if not current_user.role:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Role missing")
+    if current_user.role.name == "ADMIN":
+        return current_user
+    if current_user.role.name == "SUPERVISOR" and current_user.can_publish_surveys:
+        return current_user
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Operation not permitted. Survey publishing permission required.",
+    )

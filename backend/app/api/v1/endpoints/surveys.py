@@ -2,7 +2,14 @@ import uuid
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from app.api.deps import get_db, get_current_user, require_admin, require_supervisor_or_admin
+from app.api.deps import (
+    get_db,
+    get_current_user,
+    require_admin,
+    require_supervisor_or_admin,
+    require_survey_creator,
+    require_survey_publisher,
+)
 from app.models.user import User
 from app.schemas.survey import (
     SurveyCreate,
@@ -12,8 +19,9 @@ from app.schemas.survey import (
     SurveySectionCreate,
     SurveyPublicLinkCreate,
     SurveyPublicLinkRead,
+    CopyFromLibraryRequest,
 )
-from app.services.survey_service import SurveyService
+from app.services.survey_service import SurveyService, QuestionLibraryService
 
 router = APIRouter(prefix="/surveys", tags=["Surveys"])
 
@@ -21,19 +29,19 @@ router = APIRouter(prefix="/surveys", tags=["Surveys"])
 @router.post("", response_model=SurveyRead, status_code=status.HTTP_201_CREATED)
 def create_survey(
     survey_in: SurveyCreate,
-    current_admin: Annotated[User, Depends(require_admin)],
+    current_creator: Annotated[User, Depends(require_survey_creator)],
     db: Annotated[Session, Depends(get_db)],
 ):
     """
-    Create a new survey with initial Draft version (Admin only).
+    Create a new survey with initial Draft version (Admin or authorized Supervisor).
     """
-    survey = SurveyService.create_survey(db, survey_in, current_admin.id)
-    # Format with latest version
+    survey = SurveyService.create_survey(db, survey_in, current_creator.id)
     latest_v = survey.versions[0] if survey.versions else None
     return SurveyRead(
         id=survey.id,
         title=survey.title,
         description=survey.description,
+        team_id=survey.team_id,
         is_archived=survey.is_archived,
         created_by=survey.created_by,
         created_at=survey.created_at,
@@ -50,9 +58,9 @@ def list_surveys(
     include_archived: bool = False,
 ):
     """
-    List surveys with their versions (Admin or Supervisor).
+    List surveys with their versions (Admin: all; Supervisor: own/team/published).
     """
-    surveys = SurveyService.list_surveys(db, include_archived=include_archived)
+    surveys = SurveyService.list_surveys(db, include_archived=include_archived, current_user=current_user)
     results = []
     for s in surveys:
         latest_v = s.versions[0] if s.versions else None
@@ -61,6 +69,7 @@ def list_surveys(
                 id=s.id,
                 title=s.title,
                 description=s.description,
+                team_id=s.team_id,
                 is_archived=s.is_archived,
                 created_by=s.created_by,
                 created_at=s.created_at,
@@ -82,11 +91,13 @@ def get_survey_by_id(
     Get survey details and version history.
     """
     survey = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_read_access(db, survey, current_user)
     latest_v = survey.versions[0] if survey.versions else None
     return SurveyRead(
         id=survey.id,
         title=survey.title,
         description=survey.description,
+        team_id=survey.team_id,
         is_archived=survey.is_archived,
         created_by=survey.created_by,
         created_at=survey.created_at,
@@ -100,12 +111,14 @@ def get_survey_by_id(
 def update_survey(
     survey_id: uuid.UUID,
     update_in: SurveyUpdate,
-    _: Annotated[User, Depends(require_admin)],
+    current_creator: Annotated[User, Depends(require_survey_creator)],
     db: Annotated[Session, Depends(get_db)],
 ):
     """
-    Update survey metadata (Admin only).
+    Update survey metadata (Admin or authorized Supervisor within scope).
     """
+    existing = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_edit_access(db, existing, current_creator)
     survey = SurveyService.update_survey_metadata(db, survey_id, update_in)
     survey_full = SurveyService.get_survey(db, survey.id)
     latest_v = survey_full.versions[0] if survey_full.versions else None
@@ -113,11 +126,87 @@ def update_survey(
         id=survey_full.id,
         title=survey_full.title,
         description=survey_full.description,
+        team_id=survey_full.team_id,
         is_archived=survey_full.is_archived,
         created_by=survey_full.created_by,
         created_at=survey_full.created_at,
         updated_at=survey_full.updated_at,
         versions=survey_full.versions,
+        latest_version=latest_v,
+    )
+
+
+@router.post("/{survey_id}/duplicate", response_model=SurveyRead, status_code=status.HTTP_201_CREATED)
+def duplicate_survey(
+    survey_id: uuid.UUID,
+    current_creator: Annotated[User, Depends(require_survey_creator)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Duplicate a survey and its latest version into a new Draft survey."""
+    existing = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_read_access(db, existing, current_creator)
+    dup = SurveyService.duplicate_survey(db, survey_id, current_creator.id)
+    latest_v = dup.versions[0] if dup.versions else None
+    return SurveyRead(
+        id=dup.id,
+        title=dup.title,
+        description=dup.description,
+        team_id=dup.team_id,
+        is_archived=dup.is_archived,
+        created_by=dup.created_by,
+        created_at=dup.created_at,
+        updated_at=dup.updated_at,
+        versions=dup.versions,
+        latest_version=latest_v,
+    )
+
+
+@router.post("/{survey_id}/archive", response_model=SurveyRead)
+def archive_survey(
+    survey_id: uuid.UUID,
+    current_creator: Annotated[User, Depends(require_survey_creator)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Archive a survey."""
+    existing = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_edit_access(db, existing, current_creator)
+    s = SurveyService.set_archive_status(db, survey_id, True)
+    latest_v = s.versions[0] if s.versions else None
+    return SurveyRead(
+        id=s.id,
+        title=s.title,
+        description=s.description,
+        team_id=s.team_id,
+        is_archived=s.is_archived,
+        created_by=s.created_by,
+        created_at=s.created_at,
+        updated_at=s.updated_at,
+        versions=s.versions,
+        latest_version=latest_v,
+    )
+
+
+@router.post("/{survey_id}/restore", response_model=SurveyRead)
+def restore_survey(
+    survey_id: uuid.UUID,
+    current_creator: Annotated[User, Depends(require_survey_creator)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Restore an archived survey."""
+    existing = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_edit_access(db, existing, current_creator)
+    s = SurveyService.set_archive_status(db, survey_id, False)
+    latest_v = s.versions[0] if s.versions else None
+    return SurveyRead(
+        id=s.id,
+        title=s.title,
+        description=s.description,
+        team_id=s.team_id,
+        is_archived=s.is_archived,
+        created_by=s.created_by,
+        created_at=s.created_at,
+        updated_at=s.updated_at,
+        versions=s.versions,
         latest_version=latest_v,
     )
 
@@ -138,7 +227,7 @@ def get_version_details(
 def save_survey_draft(
     survey_id: uuid.UUID,
     sections: list[SurveySectionCreate],
-    _: Annotated[User, Depends(require_admin)],
+    current_creator: Annotated[User, Depends(require_survey_creator)],
     db: Annotated[Session, Depends(get_db)],
 ):
     """
@@ -146,19 +235,49 @@ def save_survey_draft(
     If the latest version is already published, this automatically creates a new version
     in DRAFT status, strictly preserving the published version as immutable.
     """
+    existing = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_edit_access(db, existing, current_creator)
     return SurveyService.save_version_draft(db, survey_id, sections)
+
+
+@router.post("/{survey_id}/copy-from-library", response_model=SurveyVersionRead)
+def copy_library_question_to_survey(
+    survey_id: uuid.UUID,
+    req: CopyFromLibraryRequest,
+    current_creator: Annotated[User, Depends(require_survey_creator)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Copy a reusable question template from the Question Library into a draft survey."""
+    existing = SurveyService.get_survey(db, survey_id)
+    SurveyService.assert_survey_edit_access(db, existing, current_creator)
+    return QuestionLibraryService.copy_to_survey_draft(
+        db, survey_id, req.library_item_id, req.section_index
+    )
 
 
 @router.post("/versions/{version_id}/publish", response_model=SurveyVersionRead)
 def publish_version(
     version_id: uuid.UUID,
-    _: Annotated[User, Depends(require_admin)],
+    current_publisher: Annotated[User, Depends(require_survey_publisher)],
     db: Annotated[Session, Depends(get_db)],
 ):
     """
     Publish a survey version. Published versions become immutable.
     """
-    return SurveyService.publish_version(db, version_id)
+    version = SurveyService.get_version(db, version_id)
+    if current_publisher.role.name != "ADMIN":
+        SurveyService.assert_survey_edit_access(db, version.survey, current_publisher)
+    published = SurveyService.publish_version(db, version_id)
+    from app.services.governance_service import GovernanceService
+    GovernanceService.log_audit(
+        db,
+        current_publisher,
+        "SURVEY_PUBLISHED",
+        "survey_version",
+        str(published.id),
+        {"survey_id": str(published.survey_id), "version_number": published.version_number},
+    )
+    return published
 
 
 @router.post("/versions/{version_id}/public-link", response_model=SurveyPublicLinkRead)

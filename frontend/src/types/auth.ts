@@ -16,6 +16,8 @@ export interface User {
   role_id: string;
   role?: Role;
   is_active: boolean;
+  can_create_surveys?: boolean;
+  can_publish_surveys?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -43,6 +45,8 @@ export interface Team {
   supervisor_id: string | null;
   supervisor?: User | null;
   is_active: boolean;
+  can_create_surveys?: boolean;
+  can_publish_surveys?: boolean;
   created_at: string;
   updated_at: string;
   members: TeamMember[];

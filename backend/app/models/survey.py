@@ -15,6 +15,7 @@ class QuestionType(str, enum.Enum):
     DROPDOWN = "DROPDOWN"
     RATING = "RATING"
     DATE = "DATE"
+    TIME = "TIME"
     YES_NO = "YES_NO"
     IMAGE_UPLOAD = "IMAGE_UPLOAD"
     FILE_UPLOAD = "FILE_UPLOAD"
@@ -35,6 +36,9 @@ class Survey(Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    team_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("teams.id", ondelete="SET NULL"), nullable=True, index=True
     )
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
@@ -117,6 +121,7 @@ class Question(Base):
         ForeignKey("survey_sections.id", ondelete="CASCADE"), nullable=False, index=True
     )
     question_text: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     question_type: Mapped[str] = mapped_column(String(50), nullable=False)
     is_required: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     display_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -161,3 +166,31 @@ class SurveyPublicLink(Base):
 
     # Relationships
     version: Mapped["SurveyVersion"] = relationship("SurveyVersion", back_populates="public_links")
+
+
+class QuestionLibraryItem(Base):
+    __tablename__ = "question_library"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    question_text: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    question_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    category: Mapped[str] = mapped_column(String(100), default="General", nullable=False, index=True)
+    is_required: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    validation_rules: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    options_json: Mapped[list[dict] | None] = mapped_column(JSON, nullable=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    # Relationships
+    creator: Mapped["User"] = relationship("User", foreign_keys=[created_by])

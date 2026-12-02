@@ -6,6 +6,12 @@ import { SurveyVersion } from '../../types/survey';
 import { SurveyRunner } from '../../components/survey/SurveyRunner';
 import { WorkerLocationTracker } from '../../components/tracking/WorkerLocationTracker';
 import {
+  clearTaskDraft,
+  enqueueOfflineSubmission,
+  loadTaskDraft,
+  saveTaskDraft,
+} from '../../lib/offlineQueue';
+import {
   ArrowLeft,
   CheckCircle2,
   AlertTriangle,
@@ -73,9 +79,21 @@ export const TaskExecutionPage: React.FC = () => {
         survey_response_data: answers,
         completion_notes: `Completed by field worker on ${new Date().toLocaleDateString()}`,
       });
+      clearTaskDraft(task.id);
       setIsCompleted(true);
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to submit completed task');
+      if (!err.response || !navigator.onLine) {
+        enqueueOfflineSubmission({
+          client_submission_id: `offline-${task.id}-${Date.now()}`,
+          task_id: task.id,
+          task_title: task.title,
+          answers,
+          completion_notes: `Offline submission queued on ${new Date().toLocaleDateString()}`,
+        });
+        setIsCompleted(true);
+      } else {
+        alert(err.response?.data?.detail || 'Failed to submit completed task');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -193,6 +211,8 @@ export const TaskExecutionPage: React.FC = () => {
         <SurveyRunner
           version={version}
           previewMode={false}
+          initialAnswers={loadTaskDraft(task.id) || undefined}
+          onDraftChange={(ans) => saveTaskDraft(task.id, ans)}
           onSubmitSuccess={handleSubmitSurvey}
         />
       </div>

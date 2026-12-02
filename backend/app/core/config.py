@@ -37,6 +37,17 @@ class Settings(BaseSettings):
     LOCATION_RETENTION_DAYS: int = 30
     MIN_LOCATION_UPDATE_INTERVAL_SECONDS: int = 5
 
+    # AI Provider Configuration (read from environment variables, never hardcoded)
+    AI_PROVIDER: str = ""  # e.g., "openai", "gemini", "anthropic", or empty if unconfigured
+    AI_API_KEY: str = ""
+    AI_MODEL: str = ""
+    AI_BASE_URL: str = ""
+    AI_TIMEOUT_SECONDS: int = 30
+    AI_MAX_REQUESTS_PER_HOUR: int = 60
+
+    # File Upload & Import Limits
+    MAX_IMPORT_FILE_SIZE_MB: int = 10
+
     model_config = SettingsConfigDict(
         env_file=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), ".env"),
         env_file_encoding="utf-8",

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../lib/api';
 import { Task, TaskPriority, TaskStatus } from '../../types/task';
 import { useAuthStore } from '../../store/authStore';
+import { getOfflineQueue, syncOfflineQueue, QueuedOfflineSubmission } from '../../lib/offlineQueue';
 import {
   ClipboardCheck,
   Clock,
@@ -15,6 +16,9 @@ import {
   Loader2,
   X,
   FileText,
+  WifiOff,
+  RefreshCw,
+  Route,
 } from 'lucide-react';
 
 export const WorkerTaskDashboard: React.FC = () => {
@@ -43,6 +47,38 @@ export const WorkerTaskDashboard: React.FC = () => {
 
   // Completed Responses Modal State
   const [viewingResponsesTask, setViewingResponsesTask] = useState<Task | null>(null);
+
+  // Offline Queue & Route Plan State
+  const [offlineQueue, setOfflineQueue] = useState<QueuedOfflineSubmission[]>(() => getOfflineQueue());
+  const [isSyncingOffline, setIsSyncingOffline] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [routePlan, setRoutePlan] = useState<any>(null);
+  const [isLoadingRoute, setIsLoadingRoute] = useState(false);
+
+  const handleSyncOffline = async () => {
+    setIsSyncingOffline(true);
+    setSyncMessage(null);
+    try {
+      const res = await syncOfflineQueue();
+      setOfflineQueue(res.remaining);
+      setSyncMessage(`Synced ${res.synced}, failed ${res.failed}, conflicts ${res.conflicts}.`);
+      await fetchWorkerTasks();
+    } catch {
+      setSyncMessage('Offline sync failed — queued submissions preserved safely.');
+    } finally {
+      setIsSyncingOffline(false);
+    }
+  };
+
+  const handleLoadRoutePlan = async () => {
+    setIsLoadingRoute(true);
+    try {
+      const res = await api.get('/workforce/route-plan');
+      setRoutePlan(res.data);
+    } finally {
+      setIsLoadingRoute(false);
+    }
+  };
 
   const fetchWorkerTasks = async () => {
     try {
@@ -185,12 +221,74 @@ export const WorkerTaskDashboard: React.FC = () => {
               Active Survey Assignments &bull; Field Telemetry &bull; Supervisor Sync
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#A7B5AB] bg-[#14201C]/80 border border-[#2C3E34] px-3.5 py-2 rounded-xl">
-            <span>Assignment Status:</span>
-            <span className="font-bold text-[#BCE378]">{tasks.length} Total</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <button
+              type="button"
+              onClick={handleLoadRoutePlan}
+              disabled={isLoadingRoute}
+              className="terrain-btn-secondary px-3 py-2 rounded-xl inline-flex items-center gap-1.5"
+            >
+              <Route className="w-3.5 h-3.5 text-[#BCE378]" />
+              {isLoadingRoute ? 'Planning...' : 'Suggested Route'}
+            </button>
+            <div className="flex items-center gap-2 text-[#A7B5AB] bg-[#14201C]/80 border border-[#2C3E34] px-3.5 py-2 rounded-xl">
+              <span>Assignments:</span>
+              <span className="font-bold text-[#BCE378]">{tasks.length} Total</span>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Offline Queue Bar */}
+      {(offlineQueue.length > 0 || syncMessage) && (
+        <div className="terrain-card rounded-2xl p-4 border border-[#E59F3B]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+          <div className="flex items-center gap-2 text-[#E59F3B]">
+            <WifiOff className="w-4 h-4 shrink-0" />
+            <span>
+              {offlineQueue.length > 0
+                ? `${offlineQueue.length} offline submission(s) queued safely for sync.`
+                : syncMessage}
+            </span>
+          </div>
+          {offlineQueue.length > 0 && (
+            <button
+              type="button"
+              onClick={handleSyncOffline}
+              disabled={isSyncingOffline}
+              className="terrain-btn-primary px-3.5 py-1.5 rounded-xl text-xs inline-flex items-center gap-1.5"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingOffline ? 'animate-spin' : ''}`} />
+              {isSyncingOffline ? 'Syncing...' : 'Sync Now'}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Route Plan Panel */}
+      {routePlan && (
+        <div className="terrain-card rounded-2xl p-5 border border-[#5BA4A8]/50 space-y-3 text-xs font-mono">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-[#F4F1EA] flex items-center gap-2">
+              <Route className="w-4 h-4 text-[#5BA4A8]" />
+              Suggested Visit Order ({routePlan.total_estimated_km} km est.)
+            </span>
+            <button type="button" onClick={() => setRoutePlan(null)} className="text-[#A7B5AB] hover:text-[#F4F1EA]">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <p className="text-[11px] text-[#A7B5AB]">{routePlan.note}</p>
+          {routePlan.stops?.length > 0 && (
+            <div className="space-y-1.5">
+              {routePlan.stops.map((s: any) => (
+                <div key={s.task_id} className="p-2.5 rounded-xl bg-[#101916] border border-[#2C3E34]/60 flex items-center justify-between">
+                  <span className="text-[#F4F1EA]">#{s.stop_order} {s.title} ({s.location_name || 'Target'})</span>
+                  <span className="text-[#BCE378]">{s.distance_from_previous_km} km</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 2. Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

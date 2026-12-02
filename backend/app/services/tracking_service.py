@@ -179,6 +179,16 @@ class TrackingService:
             created_at=now,
         )
         db.add(location)
+        if session.task:
+            from app.services.workforce_service import WorkforceService
+            WorkforceService.evaluate_geofences_for_location(
+                db,
+                worker=current_user,
+                task=session.task,
+                latitude=loc_in.latitude,
+                longitude=loc_in.longitude,
+                accuracy=loc_in.accuracy,
+            )
         db.commit()
         db.refresh(location)
         return TrackingService._to_location_dto(location)

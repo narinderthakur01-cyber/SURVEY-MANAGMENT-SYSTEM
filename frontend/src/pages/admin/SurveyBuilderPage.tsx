@@ -9,6 +9,7 @@ import {
   QuestionType,
 } from '../../types/survey';
 import { SurveyRunner } from '../../components/survey/SurveyRunner';
+import { StudioToolsPanel } from '../../components/survey/StudioToolsPanel';
 import {
   ArrowLeft,
   Save,
@@ -31,10 +32,13 @@ import {
   List,
   Star,
   Calendar,
+  Clock,
   ToggleLeft,
   Camera,
   FileUp,
   MapPin,
+  Copy,
+  BookOpen,
 } from 'lucide-react';
 
 const QUESTION_TYPES_CONFIG: {
@@ -52,6 +56,7 @@ const QUESTION_TYPES_CONFIG: {
   { type: 'DROPDOWN', label: 'Dropdown', icon: List, description: 'Select from dropdown menu', hasOptions: true },
   { type: 'RATING', label: 'Star Rating', icon: Star, description: '1 to 5 star rating scale' },
   { type: 'DATE', label: 'Date', icon: Calendar, description: 'Date selection input' },
+  { type: 'TIME', label: 'Time', icon: Clock, description: 'Time selection input' },
   { type: 'YES_NO', label: 'Yes / No', icon: ToggleLeft, description: 'Binary boolean response' },
   { type: 'IMAGE_UPLOAD', label: 'Photo Capture', icon: Camera, description: 'Upload or capture photo evidence' },
   { type: 'FILE_UPLOAD', label: 'Document Upload', icon: FileUp, description: 'Attach PDF or document' },
@@ -379,6 +384,37 @@ export const SurveyBuilderPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pl-8 lg:pl-0">
+          <StudioToolsPanel
+            surveyId={survey.id}
+            sections={sections}
+            activeSectionIndex={activeSectionIndex}
+            onAddQuestionsToSection={(newQuestions, secIdx) => {
+              const targetIdx = secIdx ?? activeSectionIndex;
+              setSections((prev) =>
+                prev.map((sec, idx) =>
+                  idx === targetIdx
+                    ? { ...sec, questions: [...sec.questions, ...newQuestions] }
+                    : sec
+                )
+              );
+              setFeedback({ type: 'success', message: `Added ${newQuestions.length} question(s) to draft. Remember to Save Draft.` });
+            }}
+            onReplaceSections={(nextSections) => {
+              setSections(nextSections);
+              setFeedback({ type: 'success', message: 'Proposed changes applied to draft. Remember to Save Draft.' });
+            }}
+            onReloadSurvey={async () => {
+              const sRes = await api.get<Survey>(`/surveys/${survey.id}`);
+              setSurvey(sRes.data);
+              const latestVId = sRes.data.latest_version?.id || sRes.data.versions[0]?.id;
+              if (latestVId) {
+                const vRes = await api.get<SurveyVersion>(`/surveys/versions/${latestVId}`);
+                setCurrentVersion(vRes.data);
+                if (vRes.data.sections?.length) setSections(vRes.data.sections);
+              }
+            }}
+          />
+
           {/* Live Preview Button */}
           <button
             type="button"
@@ -612,6 +648,78 @@ export const SurveyBuilderPage: React.FC = () => {
                           </div>
 
                           <div className="flex items-center space-x-1">
+                            {sections.length > 1 && (
+                              <select
+                                value={activeSectionIndex}
+                                onChange={(e) => {
+                                  const destIdx = Number(e.target.value);
+                                  if (destIdx === activeSectionIndex) return;
+                                  const moving = q;
+                                  setSections((prev) =>
+                                    prev.map((sec, idx) => {
+                                      if (idx === activeSectionIndex) {
+                                        return { ...sec, questions: sec.questions.filter((_, qi) => qi !== qIdx) };
+                                      }
+                                      if (idx === destIdx) {
+                                        return { ...sec, questions: [...sec.questions, moving] };
+                                      }
+                                      return sec;
+                                    })
+                                  );
+                                }}
+                                className="text-[11px] border border-slate-200 rounded px-1.5 py-0.5 text-slate-600 bg-white mr-1"
+                                title="Move to section"
+                              >
+                                {sections.map((s, si) => (
+                                  <option key={si} value={si}>Move: {s.title.slice(0, 14)}</option>
+                                ))}
+                              </select>
+                            )}
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await api.post('/question-library', {
+                                  question_text: q.question_text,
+                                  description: q.description || null,
+                                  question_type: q.question_type,
+                                  category: activeSection.title || 'General',
+                                  is_required: q.is_required,
+                                  validation_rules: q.validation_rules || null,
+                                  options_json: (q.options || []).map((o, oi) => ({
+                                    option_text: o.option_text,
+                                    option_value: o.option_value,
+                                    display_order: oi,
+                                  })),
+                                });
+                                setFeedback({ type: 'success', message: `Saved "${q.question_text}" to Question Library.` });
+                              }}
+                              className="p-1 text-sky-600 hover:text-sky-800"
+                              title="Save to Question Library"
+                            >
+                              <BookOpen className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const clone: Question = {
+                                  ...q,
+                                  id: undefined,
+                                  question_text: `${q.question_text} (Copy)`,
+                                  options: (q.options || []).map((o) => ({ ...o, id: undefined })),
+                                };
+                                setSections((prev) =>
+                                  prev.map((sec, idx) =>
+                                    idx === activeSectionIndex
+                                      ? { ...sec, questions: [...sec.questions.slice(0, qIdx + 1), clone, ...sec.questions.slice(qIdx + 1)] }
+                                      : sec
+                                  )
+                                );
+                              }}
+                              className="p-1 text-slate-500 hover:text-slate-800"
+                              title="Duplicate question"
+                            >
+                              <Copy className="w-4 h-4" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => handleMoveQuestion(qIdx, 'up')}
@@ -655,6 +763,15 @@ export const SurveyBuilderPage: React.FC = () => {
                               }
                               className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500"
                               placeholder="Enter your question prompt..."
+                            />
+                            <input
+                              type="text"
+                              value={q.description || ''}
+                              onChange={(e) =>
+                                handleUpdateQuestion(qIdx, { description: e.target.value })
+                              }
+                              className="w-full mt-2 px-3.5 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-600 focus:ring-2 focus:ring-sky-500"
+                              placeholder="Optional description or interviewer instructions..."
                             />
                           </div>
 

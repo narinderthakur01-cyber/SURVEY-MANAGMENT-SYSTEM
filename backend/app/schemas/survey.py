@@ -26,6 +26,7 @@ class QuestionOptionRead(QuestionOptionBase):
 # --- Questions ---
 class QuestionBase(BaseModel):
     question_text: str = Field(..., min_length=1)
+    description: str | None = None
     question_type: QuestionType
     is_required: bool = False
     display_order: int = 0
@@ -97,18 +98,21 @@ class SurveyBase(BaseModel):
 
 
 class SurveyCreate(SurveyBase):
+    team_id: uuid.UUID | None = None
     sections: list[SurveySectionCreate] = []
 
 
 class SurveyUpdate(BaseModel):
     title: str | None = Field(None, min_length=2, max_length=200)
     description: str | None = None
+    team_id: uuid.UUID | None = None
     is_archived: bool | None = None
 
 
 class SurveyRead(SurveyBase):
     id: uuid.UUID
     created_by: uuid.UUID
+    team_id: uuid.UUID | None = None
     is_archived: bool
     created_at: datetime
     updated_at: datetime
@@ -136,3 +140,43 @@ class SurveyPublicLinkRead(BaseModel):
     version_number: int | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# --- Question Library ---
+class QuestionLibraryItemBase(BaseModel):
+    question_text: str = Field(..., min_length=1)
+    description: str | None = None
+    question_type: QuestionType
+    category: str = Field(default="General", min_length=1, max_length=100)
+    is_required: bool = False
+    validation_rules: dict[str, Any] | None = None
+    options_json: list[QuestionOptionCreate] | None = None
+
+
+class QuestionLibraryItemCreate(QuestionLibraryItemBase):
+    pass
+
+
+class QuestionLibraryItemUpdate(BaseModel):
+    question_text: str | None = Field(None, min_length=1)
+    description: str | None = None
+    question_type: QuestionType | None = None
+    category: str | None = Field(None, min_length=1, max_length=100)
+    is_required: bool | None = None
+    validation_rules: dict[str, Any] | None = None
+    options_json: list[QuestionOptionCreate] | None = None
+
+
+class QuestionLibraryItemRead(QuestionLibraryItemBase):
+    id: uuid.UUID
+    created_by: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CopyFromLibraryRequest(BaseModel):
+    library_item_id: uuid.UUID
+    section_index: int = 0
+    section_id: uuid.UUID | None = None

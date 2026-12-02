@@ -84,7 +84,7 @@ export const PublicSurveyPage: React.FC = () => {
         </div>
 
         {/* Survey Runner */}
-        <SurveyRunner version={version} previewMode={false} />
+        <SurveyRunner version={version} previewMode={false} publicSlug={slug} />
 
         {/* Footer */}
         <div className="text-center pt-8 text-xs text-slate-400">

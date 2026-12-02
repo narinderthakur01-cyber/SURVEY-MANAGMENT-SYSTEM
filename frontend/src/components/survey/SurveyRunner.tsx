@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import api from '../../lib/api';
 import {
   SurveyVersion,
   Question,
@@ -18,25 +19,34 @@ import {
 interface SurveyRunnerProps {
   version: SurveyVersion;
   previewMode?: boolean;
+  publicSlug?: string;
+  initialAnswers?: Record<string, any>;
+  onDraftChange?: (answers: Record<string, any>) => void;
   onSubmitSuccess?: (answers: Record<string, any>) => void;
 }
 
 export const SurveyRunner: React.FC<SurveyRunnerProps> = ({
   version,
   previewMode = false,
+  publicSlug,
+  initialAnswers,
+  onDraftChange,
   onSubmitSuccess,
 }) => {
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [answers, setAnswers] = useState<Record<string, any>>(initialAnswers || {});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [gpsLoading, setGpsLoading] = useState<Record<string, boolean>>({});
+  const startedAtRef = useRef<string>(new Date().toISOString());
 
   const handleAnswerChange = (questionKey: string, value: any) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionKey]: value,
-    }));
+    setAnswers((prev) => {
+      const next = { ...prev, [questionKey]: value };
+      if (onDraftChange) onDraftChange(next);
+      return next;
+    });
     // Clear error on change
     if (errors[questionKey]) {
       setErrors((prev) => {
@@ -47,39 +57,40 @@ export const SurveyRunner: React.FC<SurveyRunnerProps> = ({
     }
   };
 
-  // Helper to determine if a question should be shown based on conditional logic
-  const isQuestionVisible = (question: Question): boolean => {
-    if (!question.conditional_logic) return true;
-
-    const { field, operator, value, action } = question.conditional_logic;
+  // Helper to evaluate a single condition
+  const evalRule = (field: string, operator: string, value: any): boolean => {
     const controllingValue = answers[field];
-
-    let conditionMet = false;
     switch (operator) {
       case 'equals':
-        conditionMet = String(controllingValue).toLowerCase() === String(value).toLowerCase();
-        break;
+        return String(controllingValue ?? '').toLowerCase() === String(value ?? '').toLowerCase();
       case 'not_equals':
-        conditionMet = String(controllingValue).toLowerCase() !== String(value).toLowerCase();
-        break;
+        return String(controllingValue ?? '').toLowerCase() !== String(value ?? '').toLowerCase();
       case 'contains':
-        if (Array.isArray(controllingValue)) {
-          conditionMet = controllingValue.includes(value);
-        } else {
-          conditionMet = String(controllingValue || '').toLowerCase().includes(String(value).toLowerCase());
-        }
-        break;
+        if (Array.isArray(controllingValue)) return controllingValue.includes(value);
+        return String(controllingValue || '').toLowerCase().includes(String(value || '').toLowerCase());
       case 'greater_than':
-        conditionMet = Number(controllingValue) > Number(value);
-        break;
+        return Number(controllingValue) > Number(value);
       case 'less_than':
-        conditionMet = Number(controllingValue) < Number(value);
-        break;
+        return Number(controllingValue) < Number(value);
       default:
-        conditionMet = true;
+        return true;
+    }
+  };
+
+  // Helper to determine if a question should be shown based on conditional logic (supports single or AND/OR)
+  const isQuestionVisible = (question: Question): boolean => {
+    if (!question.conditional_logic) return true;
+    const logic = question.conditional_logic;
+
+    let conditionMet = true;
+    if (Array.isArray(logic.conditions) && logic.conditions.length > 0) {
+      const results = logic.conditions.map((c) => evalRule(c.field, c.operator, c.value));
+      conditionMet = logic.logic === 'OR' ? results.some(Boolean) : results.every(Boolean);
+    } else if (logic.field && logic.operator) {
+      conditionMet = evalRule(logic.field, logic.operator, logic.value);
     }
 
-    return action === 'show' ? conditionMet : !conditionMet;
+    return logic.action === 'show' ? conditionMet : !conditionMet;
   };
 
   const handleCaptureGps = (questionKey: string) => {
@@ -183,20 +194,31 @@ export const SurveyRunner: React.FC<SurveyRunnerProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validate()) {
       return;
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      if (!previewMode && publicSlug && !onSubmitSuccess) {
+        await api.post(`/surveys/public/${publicSlug}/submit`, {
+          answers,
+          started_at: startedAtRef.current,
+          client_submission_id: `pub-${publicSlug}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        });
+      }
       setIsSubmitted(true);
       if (onSubmitSuccess) {
         onSubmitSuccess(answers);
       }
-    }, 600);
+    } catch (err: any) {
+      setSubmitError(err.response?.data?.detail || 'Failed to submit survey response');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isSubmitted) {
@@ -381,6 +403,18 @@ export const SurveyRunner: React.FC<SurveyRunnerProps> = ({
           </div>
         );
 
+      case 'TIME':
+        return (
+          <div className="relative w-full sm:w-64">
+            <input
+              type="time"
+              value={val || ''}
+              onChange={(e) => handleAnswerChange(qKey, e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm text-slate-800"
+            />
+          </div>
+        );
+
       case 'YES_NO':
         return (
           <div className="flex items-center space-x-4">
@@ -477,6 +511,12 @@ export const SurveyRunner: React.FC<SurveyRunnerProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
+      {submitError && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-lg flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{submitError}</span>
+        </div>
+      )}
       {previewMode && (
         <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs px-4 py-2.5 rounded-lg flex items-center justify-between">
           <div className="flex items-center space-x-2">
