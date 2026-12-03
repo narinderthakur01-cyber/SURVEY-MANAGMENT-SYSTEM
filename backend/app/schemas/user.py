@@ -34,6 +34,10 @@ class UserRead(UserBase):
     role_id: uuid.UUID
     role: RoleRead | None = None
     is_active: bool
+    account_status: str = "APPROVED"
+    requested_role: str | None = None
+    reviewed_at: datetime | None = None
+    review_note: str | None = None
     can_create_surveys: bool = False
     can_publish_surveys: bool = False
     created_at: datetime

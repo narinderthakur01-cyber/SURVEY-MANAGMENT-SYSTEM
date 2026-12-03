@@ -130,7 +130,11 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       sections.push({
         title: 'Operations',
         items: [
-          { label: 'Surveys', to: '/admin/surveys', icon: FileText },
+          {
+            label: 'Surveys',
+            to: role === 'ADMIN' ? '/admin/surveys' : '/supervisor/surveys',
+            icon: FileText,
+          },
           {
             label: 'Field Tasks',
             to: role === 'ADMIN' ? '/admin/tasks' : '/supervisor/tasks',

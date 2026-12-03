@@ -47,10 +47,22 @@ def login(request: LoginRequest, http_request: Request, db: Annotated[Session, D
             detail="Incorrect email or password",
         )
 
-    if not user.is_active:
+    if getattr(user, "account_status", "APPROVED") == "PENDING":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Account is inactive. Contact an administrator.",
+            detail="Your account request is pending administrator approval.",
+        )
+
+    if getattr(user, "account_status", "APPROVED") == "REJECTED":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account request was declined. Contact an administrator.",
+        )
+
+    if getattr(user, "account_status", "APPROVED") == "SUSPENDED" or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is suspended or inactive. Contact an administrator.",
         )
 
     # Generate tokens
@@ -311,3 +323,100 @@ def reset_password(
     )
     db.commit()
     return {"message": "Password reset successfully. You may now sign in."}
+
+
+class PublicRegisterRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=150)
+    email: EmailStr
+    password: str = Field(..., min_length=8, max_length=128)
+    confirm_password: str = Field(..., min_length=8, max_length=128)
+    requested_role: str = Field(default="WORKER", max_length=20)
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+def public_register(
+    payload: PublicRegisterRequest,
+    http_request: Request,
+    db: Annotated[Session, Depends(get_db)],
+):
+    """
+    Public registration endpoint. Creates a PENDING account that cannot sign in
+    or access any operational resources until approved by an administrator.
+    """
+    from app.models.role import Role
+    from app.services.governance_service import GovernanceService
+
+    auth_rate_limiter.check(client_ip_key(http_request, "register"))
+
+    req_role = payload.requested_role.strip().upper()
+    if req_role == "ADMIN":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator role cannot be requested via public registration.",
+        )
+    if req_role not in ("SUPERVISOR", "WORKER"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Requested role must be SUPERVISOR or WORKER.",
+        )
+
+    if payload.password != payload.confirm_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Passwords do not match.",
+        )
+
+    if not (
+        any(c.isalpha() for c in payload.password)
+        and any(c.isdigit() for c in payload.password)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password must contain both letters and numbers.",
+        )
+
+    normalized_email = payload.email.lower().strip()
+    existing = db.query(User).filter(User.email == normalized_email).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email address already exists.",
+        )
+
+    # Always assign minimal base WORKER role until admin explicitly approves
+    base_worker_role = db.query(Role).filter(Role.name == "WORKER").first()
+    if not base_worker_role:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="System roles are not initialized.",
+        )
+
+    pending_user = User(
+        email=normalized_email,
+        hashed_password=get_password_hash(payload.password),
+        full_name=payload.full_name.strip(),
+        role_id=base_worker_role.id,
+        is_active=False,
+        account_status="PENDING",
+        requested_role=req_role,
+        can_create_surveys=False,
+        can_publish_surveys=False,
+    )
+    db.add(pending_user)
+    db.commit()
+    db.refresh(pending_user)
+
+    GovernanceService.log_audit(
+        db,
+        None,
+        "USER_REGISTRATION_REQUESTED",
+        "user",
+        str(pending_user.id),
+        {"requested_role": req_role},
+    )
+
+    return {
+        "message": "Your account request has been submitted. An administrator must approve your account before you can sign in.",
+        "account_status": "PENDING",
+        "requested_role": req_role,
+    }

@@ -14,15 +14,36 @@ import {
   UserPlus,
   Briefcase,
   UserCheck,
+  Clock,
+  Search,
+  KeyRound,
+  Ban,
+  Check,
+  XCircle,
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
   const { user } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<'USERS' | 'TEAMS'>('USERS');
+  const [activeTab, setActiveTab] = useState<'USERS' | 'REGISTRATIONS' | 'TEAMS'>('USERS');
 
   const [usersList, setUsersList] = useState<User[]>([]);
+  const [registrationsList, setRegistrationsList] = useState<User[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
   const [rolesList, setRolesList] = useState<Role[]>([]);
   const [teamsList, setTeamsList] = useState<Team[]>([]);
+
+  const [regStatusFilter, setRegStatusFilter] = useState<string>('PENDING');
+  const [regRoleFilter, setRegRoleFilter] = useState<string>('ALL');
+  const [regSearch, setRegSearch] = useState<string>('');
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [busyUserId, setBusyUserId] = useState<string | null>(null);
+
+  const [approveTarget, setApproveTarget] = useState<User | null>(null);
+  const [approveRoleId, setApproveRoleId] = useState<string>('');
+  const [approveTeamId, setApproveTeamId] = useState<string>('');
+  const [approveNote, setApproveNote] = useState<string>('');
+  const [approveError, setApproveError] = useState<string | null>(null);
+  const [isSubmittingApprove, setIsSubmittingApprove] = useState(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +69,30 @@ export const AdminDashboard: React.FC = () => {
   const [selectedWorkerPerTeam, setSelectedWorkerPerTeam] = useState<{ [teamId: string]: string }>({});
   const [addingMemberTeamId, setAddingMemberTeamId] = useState<string | null>(null);
 
+  const fetchRegistrations = async (
+    statusFilter = regStatusFilter,
+    roleFilter = regRoleFilter,
+    searchQuery = regSearch
+  ) => {
+    const params = new URLSearchParams();
+    if (statusFilter && statusFilter !== 'ALL') {
+      params.set('account_status', statusFilter);
+    }
+    if (roleFilter && roleFilter !== 'ALL') {
+      params.set('requested_role', roleFilter);
+    }
+    if (searchQuery.trim()) {
+      params.set('search', searchQuery.trim());
+    }
+    const qs = params.toString();
+    const [filteredRegs, pendingRegs] = await Promise.all([
+      apiRequest<User[]>(`/users/registrations${qs ? `?${qs}` : ''}`),
+      apiRequest<User[]>('/users/registrations?account_status=PENDING'),
+    ]);
+    setRegistrationsList(filteredRegs);
+    setPendingCount(pendingRegs.length);
+  };
+
   const fetchData = async () => {
     setLoading(true);
     setError(null);
@@ -64,6 +109,7 @@ export const AdminDashboard: React.FC = () => {
         const workerRole = rolesData.find((r) => r.name === 'WORKER') || rolesData[0];
         setNewRoleId(workerRole.id);
       }
+      await fetchRegistrations();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load administrative data');
     } finally {
@@ -74,6 +120,94 @@ export const AdminDashboard: React.FC = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    fetchRegistrations(regStatusFilter, regRoleFilter, regSearch).catch(() => {});
+  }, [regStatusFilter, regRoleFilter]);
+
+  const openApproveModal = (targetUser: User) => {
+    setApproveTarget(targetUser);
+    const matchingRole =
+      rolesList.find((r) => r.name === (targetUser.requested_role || 'WORKER')) ||
+      rolesList.find((r) => r.name === 'WORKER') ||
+      rolesList[0];
+    setApproveRoleId(matchingRole?.id || '');
+    setApproveTeamId('');
+    setApproveNote('');
+    setApproveError(null);
+  };
+
+  const handleConfirmApprove = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!approveTarget) return;
+    setApproveError(null);
+    setIsSubmittingApprove(true);
+    try {
+      await api.post(`/users/${approveTarget.id}/approve`, {
+        role_id: approveRoleId,
+        team_id: approveTeamId || null,
+        review_note: approveNote.trim() || null,
+      });
+      setActionFeedback(`Approved ${approveTarget.full_name} (${approveTarget.email}).`);
+      setApproveTarget(null);
+      await fetchData();
+    } catch (err: any) {
+      setApproveError(err.response?.data?.detail || 'Failed to approve registration');
+    } finally {
+      setIsSubmittingApprove(false);
+    }
+  };
+
+  const handleRejectRegistration = async (targetUser: User) => {
+    setBusyUserId(targetUser.id);
+    setError(null);
+    try {
+      await api.post(`/users/${targetUser.id}/reject`, {
+        review_note: 'Rejected by administrator',
+      });
+      setActionFeedback(`Rejected registration for ${targetUser.email}.`);
+      await fetchData();
+    } catch (err: any) {
+      setError(err.response?.data?.detail || 'Failed to reject registration');
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
+  const handleToggleUserStatus = async (targetUser: User) => {
+    setBusyUserId(targetUser.id);
+    setError(null);
+    try {
+      await api.patch(`/users/${targetUser.id}/status`, {
+        is_active: !targetUser.is_active,
+      });
+      setActionFeedback(
+        `${targetUser.full_name} is now ${!targetUser.is_active ? 'active' : 'suspended'}.`
+      );
+      await fetchData();
+    } catch (err: any) {
+      setError(err.response?.data?.detail || 'Failed to update user status');
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
+  const handleRevokeSessions = async (targetUser: User) => {
+    setBusyUserId(targetUser.id);
+    setError(null);
+    try {
+      const res = await apiRequest<{ revoked: number }>(`/users/${targetUser.id}/revoke-sessions`, {
+        method: 'POST',
+      });
+      setActionFeedback(
+        `Revoked ${res.revoked} active session(s) for ${targetUser.full_name}.`
+      );
+    } catch (err: any) {
+      setError(err.response?.data?.detail || 'Failed to revoke user sessions');
+    } finally {
+      setBusyUserId(null);
+    }
+  };
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -232,9 +366,22 @@ export const AdminDashboard: React.FC = () => {
         </div>
       </div>
 
+      {actionFeedback && (
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#3EB870]/15 border border-[#3EB870]/40 text-xs font-mono text-[#BCE378]">
+          <span>{actionFeedback}</span>
+          <button
+            type="button"
+            onClick={() => setActionFeedback(null)}
+            className="text-[#A7B5AB] hover:text-[#F4F1EA]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* 3. Navigation Tabs & Primary Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#2C3E34]/60 pb-3">
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('USERS')}
@@ -246,6 +393,29 @@ export const AdminDashboard: React.FC = () => {
           >
             <Users className="w-4 h-4" />
             <span>Staff Directory ({usersList.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('REGISTRATIONS')}
+            className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all flex items-center space-x-2 ${
+              activeTab === 'REGISTRATIONS'
+                ? 'bg-[#BCE378] text-[#0C1311] shadow-md font-bold'
+                : 'terrain-btn-secondary'
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+            <span>Registration Requests</span>
+            {pendingCount > 0 && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  activeTab === 'REGISTRATIONS'
+                    ? 'bg-[#0C1311] text-[#BCE378]'
+                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                }`}
+              >
+                {pendingCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -262,16 +432,7 @@ export const AdminDashboard: React.FC = () => {
         </div>
 
         <div>
-          {activeTab === 'USERS' ? (
-            <button
-              type="button"
-              onClick={() => setIsUserModalOpen(true)}
-              className="terrain-btn-primary inline-flex items-center px-4 py-2 text-xs rounded-xl shadow-md"
-            >
-              <UserPlus className="w-4 h-4 mr-1.5" />
-              <span>Add Staff User</span>
-            </button>
-          ) : (
+          {activeTab === 'TEAMS' ? (
             <button
               type="button"
               onClick={() => setIsTeamModalOpen(true)}
@@ -279,6 +440,15 @@ export const AdminDashboard: React.FC = () => {
             >
               <Plus className="w-4 h-4 mr-1.5" />
               <span>Create Team</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsUserModalOpen(true)}
+              className="terrain-btn-primary inline-flex items-center px-4 py-2 text-xs rounded-xl shadow-md"
+            >
+              <UserPlus className="w-4 h-4 mr-1.5" />
+              <span>Add Staff User</span>
             </button>
           )}
         </div>
@@ -315,42 +485,235 @@ export const AdminDashboard: React.FC = () => {
                     <th className="px-6 py-3">Phone</th>
                     <th className="px-6 py-3">Status</th>
                     <th className="px-6 py-3">Created</th>
+                    <th className="px-6 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#2C3E34]/40">
-                  {sortedUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-[#14201C]/60 transition-colors">
-                      <td className="px-6 py-3.5 font-semibold text-[#F4F1EA]">{u.full_name}</td>
-                      <td className="px-6 py-3.5 text-[#A7B5AB]">{u.email}</td>
+                  {sortedUsers.map((u) => {
+                    const isSelf = u.id === user?.id;
+                    const accountStatus = u.account_status || (u.is_active ? 'APPROVED' : 'SUSPENDED');
+                    return (
+                      <tr key={u.id} className="hover:bg-[#14201C]/60 transition-colors">
+                        <td className="px-6 py-3.5 font-semibold text-[#F4F1EA]">{u.full_name}</td>
+                        <td className="px-6 py-3.5 text-[#A7B5AB]">{u.email}</td>
+                        <td className="px-6 py-3.5">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                              u.role?.name === 'ADMIN'
+                                ? 'bg-[#4E7A59]/30 text-[#BCE378] border border-[#4E7A59]/50'
+                                : u.role?.name === 'SUPERVISOR'
+                                ? 'bg-[#5BA4A8]/20 text-[#5BA4A8] border border-[#5BA4A8]/40'
+                                : 'bg-[#D4B483]/20 text-[#D4B483] border border-[#D4B483]/40'
+                            }`}
+                          >
+                            {u.role?.name || 'UNKNOWN'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-3.5 text-[#A7B5AB]">{u.phone_number || '—'}</td>
+                        <td className="px-6 py-3.5">
+                          {u.is_active && accountStatus === 'APPROVED' ? (
+                            <span className="inline-flex items-center text-[#3EB870] font-medium">
+                              <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-[#3EB870]" />
+                              Approved
+                            </span>
+                          ) : accountStatus === 'PENDING' ? (
+                            <span className="inline-flex items-center text-amber-300 font-medium">
+                              <Clock className="w-3.5 h-3.5 mr-1 text-amber-300" />
+                              Pending
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center text-rose-400 font-medium">
+                              <UserX className="w-3.5 h-3.5 mr-1 text-rose-400" />
+                              {accountStatus === 'REJECTED' ? 'Rejected' : 'Suspended'}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-6 py-3.5 text-[#6F8276]">
+                          {new Date(u.created_at).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            {accountStatus === 'PENDING' ? (
+                              <button
+                                type="button"
+                                onClick={() => openApproveModal(u)}
+                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#3EB870]/20 text-[#BCE378] border border-[#3EB870]/40 hover:bg-[#3EB870]/30 transition-colors"
+                              >
+                                Review
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={isSelf || busyUserId === u.id}
+                                onClick={() => handleToggleUserStatus(u)}
+                                title={isSelf ? 'Cannot suspend your own account' : undefined}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors disabled:opacity-40 ${
+                                  u.is_active
+                                    ? 'bg-rose-500/15 text-rose-300 border-rose-500/35 hover:bg-rose-500/25'
+                                    : 'bg-[#3EB870]/20 text-[#BCE378] border-[#3EB870]/40 hover:bg-[#3EB870]/30'
+                                }`}
+                              >
+                                {u.is_active ? 'Suspend' : 'Activate'}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={busyUserId === u.id}
+                              onClick={() => handleRevokeSessions(u)}
+                              title="Revoke active refresh sessions"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold terrain-btn-secondary inline-flex items-center gap-1 disabled:opacity-40"
+                            >
+                              <KeyRound className="w-3 h-3" />
+                              <span>Revoke</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 2: Registration Requests */}
+      {activeTab === 'REGISTRATIONS' && (
+        <div className="terrain-card rounded-2xl border border-[#2C3E34]/60 overflow-hidden shadow-xl">
+          <div className="px-6 py-4 border-b border-[#2C3E34]/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#14201C]/50">
+            <div>
+              <h2 className="text-sm font-bold font-mono text-[#F4F1EA]">Account Registration Requests</h2>
+              <p className="text-xs font-mono text-[#A7B5AB]">
+                Approve, assign roles/teams, or reject self-registered accounts before login is permitted
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#A7B5AB] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={regSearch}
+                  onChange={(e) => setRegSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      fetchRegistrations(regStatusFilter, regRoleFilter, regSearch).catch(() => {});
+                    }
+                  }}
+                  placeholder="Search name or email..."
+                  className="pl-8 pr-3 py-1.5 text-xs font-mono terrain-input rounded-xl w-48"
+                />
+              </div>
+              <select
+                value={regStatusFilter}
+                onChange={(e) => setRegStatusFilter(e.target.value)}
+                className="px-2.5 py-1.5 text-xs font-mono terrain-input rounded-xl"
+              >
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="SUSPENDED">Suspended</option>
+                <option value="ALL">All Statuses</option>
+              </select>
+              <select
+                value={regRoleFilter}
+                onChange={(e) => setRegRoleFilter(e.target.value)}
+                className="px-2.5 py-1.5 text-xs font-mono terrain-input rounded-xl"
+              >
+                <option value="ALL">All Requested Roles</option>
+                <option value="WORKER">Worker</option>
+                <option value="SUPERVISOR">Supervisor</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => fetchRegistrations(regStatusFilter, regRoleFilter, regSearch).catch(() => {})}
+                className="terrain-btn-secondary px-3 py-1.5 rounded-xl text-xs font-mono"
+              >
+                Filter
+              </button>
+            </div>
+          </div>
+
+          {registrationsList.length === 0 ? (
+            <div className="py-12 text-center text-xs font-mono text-[#A7B5AB]">
+              <Clock className="w-8 h-8 text-[#A7B5AB]/40 mx-auto mb-2" />
+              No registration requests match the current filter.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#2C3E34]/60 text-left text-xs font-mono">
+                <thead className="bg-[#14201C]/80 text-[#A7B5AB] font-medium">
+                  <tr>
+                    <th className="px-6 py-3">Applicant</th>
+                    <th className="px-6 py-3">Email</th>
+                    <th className="px-6 py-3">Requested Role</th>
+                    <th className="px-6 py-3">Status</th>
+                    <th className="px-6 py-3">Submitted</th>
+                    <th className="px-6 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#2C3E34]/40">
+                  {registrationsList.map((reqUser) => (
+                    <tr key={reqUser.id} className="hover:bg-[#14201C]/60 transition-colors">
+                      <td className="px-6 py-3.5 font-semibold text-[#F4F1EA]">{reqUser.full_name}</td>
+                      <td className="px-6 py-3.5 text-[#A7B5AB]">{reqUser.email}</td>
+                      <td className="px-6 py-3.5">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#5BA4A8]/20 text-[#5BA4A8] border border-[#5BA4A8]/40">
+                          {reqUser.requested_role || reqUser.role?.name || 'WORKER'}
+                        </span>
+                      </td>
                       <td className="px-6 py-3.5">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                            u.role?.name === 'ADMIN'
-                              ? 'bg-[#4E7A59]/30 text-[#BCE378] border border-[#4E7A59]/50'
-                              : u.role?.name === 'SUPERVISOR'
-                              ? 'bg-[#5BA4A8]/20 text-[#5BA4A8] border border-[#5BA4A8]/40'
-                              : 'bg-[#D4B483]/20 text-[#D4B483] border border-[#D4B483]/40'
+                            reqUser.account_status === 'PENDING'
+                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                              : reqUser.account_status === 'APPROVED'
+                              ? 'bg-[#3EB870]/20 text-[#BCE378] border border-[#3EB870]/40'
+                              : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                           }`}
                         >
-                          {u.role?.name || 'UNKNOWN'}
+                          {reqUser.account_status || 'PENDING'}
                         </span>
                       </td>
-                      <td className="px-6 py-3.5 text-[#A7B5AB]">{u.phone_number || '—'}</td>
-                      <td className="px-6 py-3.5">
-                        {u.is_active ? (
-                          <span className="inline-flex items-center text-[#3EB870] font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-[#3EB870]" />
-                            Active
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center text-rose-400 font-medium">
-                            <UserX className="w-3.5 h-3.5 mr-1 text-rose-400" />
-                            Inactive
-                          </span>
-                        )}
-                      </td>
                       <td className="px-6 py-3.5 text-[#6F8276]">
-                        {new Date(u.created_at).toLocaleDateString()}
+                        {new Date(reqUser.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          {reqUser.account_status !== 'APPROVED' && (
+                            <button
+                              type="button"
+                              disabled={busyUserId === reqUser.id}
+                              onClick={() => openApproveModal(reqUser)}
+                              className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-[#BCE378] text-[#0C1311] hover:bg-[#d2f199] inline-flex items-center gap-1 transition-colors disabled:opacity-40"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </button>
+                          )}
+                          {reqUser.account_status === 'PENDING' && (
+                            <button
+                              type="button"
+                              disabled={busyUserId === reqUser.id}
+                              onClick={() => handleRejectRegistration(reqUser)}
+                              className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 inline-flex items-center gap-1 transition-colors disabled:opacity-40"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>Reject</span>
+                            </button>
+                          )}
+                          {reqUser.account_status === 'APPROVED' && (
+                            <button
+                              type="button"
+                              disabled={busyUserId === reqUser.id || reqUser.id === user?.id}
+                              onClick={() => handleToggleUserStatus(reqUser)}
+                              className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 inline-flex items-center gap-1 transition-colors disabled:opacity-40"
+                            >
+                              <Ban className="w-3.5 h-3.5" />
+                              <span>{reqUser.is_active ? 'Suspend' : 'Activate'}</span>
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -656,6 +1019,105 @@ export const AdminDashboard: React.FC = () => {
                 >
                   {isSubmittingTeam ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}
                   Create Team
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Approve Registration Request */}
+      {approveTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="terrain-card rounded-2xl w-full max-w-md border border-[#2C3E34] shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#2C3E34]/60 flex items-center justify-between bg-[#14201C]">
+              <div>
+                <h3 className="text-sm font-bold font-mono text-[#F4F1EA]">Approve Account Request</h3>
+                <p className="text-[11px] font-mono text-[#A7B5AB]">
+                  {approveTarget.full_name} • {approveTarget.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setApproveTarget(null)}
+                className="text-[#A7B5AB] hover:text-[#F4F1EA]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleConfirmApprove} className="p-6 space-y-4 font-mono">
+              {approveError && (
+                <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200">
+                  {approveError}
+                </div>
+              )}
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-[#A7B5AB] mb-1">
+                  Authorized Role
+                </label>
+                <select
+                  value={approveRoleId}
+                  onChange={(e) => setApproveRoleId(e.target.value)}
+                  required
+                  className="w-full text-xs px-3 py-2 terrain-input rounded-xl"
+                >
+                  {rolesList.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-[#6F8276]">
+                  Requested role: {approveTarget.requested_role || 'WORKER'}
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-[#A7B5AB] mb-1">
+                  Assign Team (Optional)
+                </label>
+                <select
+                  value={approveTeamId}
+                  onChange={(e) => setApproveTeamId(e.target.value)}
+                  className="w-full text-xs px-3 py-2 terrain-input rounded-xl"
+                >
+                  <option value="">No team assignment</option>
+                  {teamsList.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-[#A7B5AB] mb-1">
+                  Review Note (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={approveNote}
+                  onChange={(e) => setApproveNote(e.target.value)}
+                  placeholder="Verified field onboarding request"
+                  className="w-full text-xs px-3 py-2 terrain-input rounded-xl"
+                />
+              </div>
+
+              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#2C3E34]/60">
+                <button
+                  type="button"
+                  onClick={() => setApproveTarget(null)}
+                  className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingApprove || !approveRoleId}
+                  className="terrain-btn-primary px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 flex items-center"
+                >
+                  {isSubmittingApprove ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}
+                  Approve & Activate
                 </button>
               </div>
             </form>

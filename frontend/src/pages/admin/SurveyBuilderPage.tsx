@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../lib/api';
+import { useAuthStore } from '../../store/authStore';
 import {
   Survey,
   SurveyVersion,
@@ -344,7 +345,7 @@ export const SurveyBuilderPage: React.FC = () => {
       <div className="bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border-subtle)] p-8 text-center max-w-lg mx-auto my-12">
         <AlertTriangle className="w-10 h-10 text-rose-500 mx-auto mb-3" />
         <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-2">Survey Not Found</h2>
-        <Link to="/admin/surveys" className="text-sm text-sky-600 font-semibold hover:underline">
+        <Link to={useAuthStore.getState().user?.role?.name === 'SUPERVISOR' ? '/supervisor/surveys' : '/admin/surveys'} className="text-sm text-[var(--color-accent-primary)] font-semibold hover:underline">
           Return to Survey Management
         </Link>
       </div>
@@ -362,7 +363,7 @@ export const SurveyBuilderPage: React.FC = () => {
           <div className="flex items-center space-x-3">
             <button
               type="button"
-              onClick={() => navigate('/admin/surveys')}
+              onClick={() => navigate(useAuthStore.getState().user?.role?.name === 'SUPERVISOR' ? '/supervisor/surveys' : '/admin/surveys')}
               className="p-1.5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)] rounded-lg transition-colors"
               title="Back to surveys"
             >

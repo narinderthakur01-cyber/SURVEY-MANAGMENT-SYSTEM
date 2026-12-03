@@ -16,6 +16,10 @@ export interface User {
   role_id: string;
   role?: Role;
   is_active: boolean;
+  account_status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+  requested_role?: string | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
   can_create_surveys?: boolean;
   can_publish_surveys?: boolean;
   created_at: string;
@@ -45,6 +49,10 @@ export interface Team {
   supervisor_id: string | null;
   supervisor?: User | null;
   is_active: boolean;
+  account_status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+  requested_role?: string | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
   can_create_surveys?: boolean;
   can_publish_surveys?: boolean;
   created_at: string;

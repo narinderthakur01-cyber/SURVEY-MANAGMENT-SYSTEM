@@ -46,10 +46,10 @@ def get_current_user(
     if user is None:
         raise credentials_exception
 
-    if not user.is_active:
+    if not user.is_active or getattr(user, "account_status", "APPROVED") != "APPROVED":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Inactive user account",
+            detail="Inactive, pending, or suspended user account",
         )
 
     return user

@@ -106,7 +106,17 @@ export default function App() {
           <Route
             path="/admin/surveys"
             element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <Layout>
+                  <SurveyListPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/supervisor/surveys"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
                 <Layout>
                   <SurveyListPage />
                 </Layout>
@@ -117,7 +127,17 @@ export default function App() {
           <Route
             path="/admin/surveys/:surveyId/builder"
             element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <Layout>
+                  <SurveyBuilderPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/supervisor/surveys/:surveyId/builder"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
                 <Layout>
                   <SurveyBuilderPage />
                 </Layout>
@@ -128,7 +148,7 @@ export default function App() {
           <Route
             path="/admin/responses"
             element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
                 <Layout>
                   <ResponsesPage />
                 </Layout>
@@ -138,7 +158,7 @@ export default function App() {
           <Route
             path="/supervisor/responses"
             element={
-              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
                 <Layout>
                   <ResponsesPage />
                 </Layout>
@@ -149,7 +169,7 @@ export default function App() {
           <Route
             path="/admin/analytics"
             element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
                 <Layout>
                   <AnalyticsPage />
                 </Layout>
@@ -159,7 +179,7 @@ export default function App() {
           <Route
             path="/supervisor/analytics"
             element={
-              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
                 <Layout>
                   <AnalyticsPage />
                 </Layout>
@@ -214,7 +234,7 @@ export default function App() {
           <Route
             path="/admin/tasks"
             element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
                 <Layout>
                   <AdminTaskManagementPage />
                 </Layout>
@@ -224,7 +244,7 @@ export default function App() {
           <Route
             path="/supervisor/tasks"
             element={
-              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
                 <Layout>
                   <AdminTaskManagementPage />
                 </Layout>
@@ -235,7 +255,7 @@ export default function App() {
           <Route
             path="/admin/tracking"
             element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'SUPERVISOR']}>
+              <ProtectedRoute allowedRoles={['ADMIN']}>
                 <Layout>
                   <LiveTrackingPage />
                 </Layout>
@@ -245,7 +265,7 @@ export default function App() {
           <Route
             path="/supervisor/tracking"
             element={
-              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
                 <Layout>
                   <LiveTrackingPage />
                 </Layout>
@@ -256,7 +276,7 @@ export default function App() {
           <Route
             path="/worker/tasks"
             element={
-              <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['WORKER']}>
                 <Layout>
                   <WorkerTaskDashboard />
                 </Layout>
@@ -266,7 +286,7 @@ export default function App() {
           <Route
             path="/worker/tasks/:taskId/execute"
             element={
-              <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['WORKER']}>
                 <Layout>
                   <TaskExecutionPage />
                 </Layout>
@@ -288,7 +308,7 @@ export default function App() {
           <Route
             path="/supervisor"
             element={
-              <ProtectedRoute allowedRoles={['SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
                 <Layout>
                   <SupervisorDashboard />
                 </Layout>
@@ -299,7 +319,7 @@ export default function App() {
           <Route
             path="/worker"
             element={
-              <ProtectedRoute allowedRoles={['WORKER', 'SUPERVISOR', 'ADMIN']}>
+              <ProtectedRoute allowedRoles={['WORKER']}>
                 <Layout>
                   <WorkerTaskDashboard />
                 </Layout>

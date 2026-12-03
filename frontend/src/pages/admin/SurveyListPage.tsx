@@ -26,6 +26,7 @@ export const SurveyListPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const isAdmin = user?.role?.name === 'ADMIN';
+  const surveyBasePath = user?.role?.name === 'SUPERVISOR' ? '/supervisor/surveys' : '/admin/surveys';
   const canAuthor = isAdmin || Boolean(user?.can_create_surveys);
 
   const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -96,7 +97,7 @@ export const SurveyListPage: React.FC = () => {
       setIsCreateModalOpen(false);
       setNewTitle('');
       setNewDescription('');
-      navigate(`/admin/surveys/${res.data.id}/builder`);
+      navigate(`${surveyBasePath}/${res.data.id}/builder`);
     } catch (err: any) {
       setCreateError(err.response?.data?.detail || 'Failed to create survey');
     } finally {
@@ -340,7 +341,7 @@ export const SurveyListPage: React.FC = () => {
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
-                        onClick={() => navigate(`/admin/surveys/${survey.id}/builder`)}
+                        onClick={() => navigate(`${surveyBasePath}/${survey.id}/builder`)}
                         className="inline-flex items-center text-xs font-semibold text-[#BCE378] hover:text-[#CFEFA0] transition-colors"
                       >
                         <Edit3 className="w-3.5 h-3.5 mr-1" />

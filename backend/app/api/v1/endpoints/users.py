@@ -121,6 +121,32 @@ def list_users(
     )
 
 
+@router.get("/registrations", response_model=list[UserRead])
+def list_registration_requests(
+    response: Response,
+    _: Annotated[User, Depends(require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+    account_status: str = "PENDING",
+    requested_role: str | None = None,
+    search: str | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=200),
+):
+    """List registration requests filtered by status and requested role (Admin only)."""
+    query = db.query(User).options(joinedload(User.role))
+    if account_status and account_status.upper() != "ALL":
+        query = query.filter(User.account_status == account_status.upper())
+    if requested_role and requested_role.upper() != "ALL":
+        query = query.filter(User.requested_role == requested_role.upper())
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.filter(or_(User.full_name.ilike(term), User.email.ilike(term)))
+
+    total = query.count()
+    response.headers["X-Total-Count"] = str(total)
+    return query.order_by(User.created_at.desc()).offset(skip).limit(limit).all()
+
+
 @router.get("/{user_id}", response_model=UserRead)
 def get_user_by_id(
     user_id: uuid.UUID,
@@ -251,6 +277,157 @@ def update_user_status(
         )
 
     target_user.is_active = status_update.is_active
+    if status_update.is_active:
+        target_user.account_status = "APPROVED"
+    else:
+        target_user.account_status = "SUSPENDED"
+        from datetime import datetime, timezone
+        from app.models.refresh_token import RefreshToken
+        db.query(RefreshToken).filter(RefreshToken.user_id == target_user.id).update(
+            {"is_revoked": True, "revoked_at": datetime.now(timezone.utc)}
+        )
     db.commit()
     db.refresh(target_user)
     return target_user
+
+
+from pydantic import BaseModel
+
+
+class ApproveRegistrationRequest(BaseModel):
+    role_id: uuid.UUID
+    team_id: uuid.UUID | None = None
+    review_note: str | None = None
+
+
+class RejectRegistrationRequest(BaseModel):
+    review_note: str | None = None
+
+
+@router.post("/{user_id}/approve", response_model=UserRead)
+def approve_registration(
+    user_id: uuid.UUID,
+    payload: ApproveRegistrationRequest,
+    current_admin: Annotated[User, Depends(require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Approve a pending registration, assign authorized role and optional team (Admin only)."""
+    from datetime import datetime, timezone
+    from app.services.governance_service import GovernanceService
+
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    role = db.query(Role).filter(Role.id == payload.role_id).first()
+    if not role:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid role_id")
+
+    target.role_id = role.id
+    target.account_status = "APPROVED"
+    target.is_active = True
+    target.reviewed_by = current_admin.id
+    target.reviewed_at = datetime.now(timezone.utc)
+    target.review_note = payload.review_note.strip() if payload.review_note else None
+
+    if payload.team_id:
+        team = db.query(Team).filter(Team.id == payload.team_id).first()
+        if not team:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid team_id")
+        if role.name == "SUPERVISOR" and team.supervisor_id is None:
+            team.supervisor_id = target.id
+        else:
+            existing_member = (
+                db.query(TeamMember)
+                .filter(TeamMember.team_id == team.id, TeamMember.user_id == target.id)
+                .first()
+            )
+            if not existing_member:
+                db.add(TeamMember(team_id=team.id, user_id=target.id))
+
+    db.commit()
+    db.refresh(target)
+
+    GovernanceService.log_audit(
+        db,
+        current_admin,
+        "USER_REGISTRATION_APPROVED",
+        "user",
+        str(target.id),
+        {"assigned_role": role.name, "team_id": str(payload.team_id) if payload.team_id else None},
+    )
+    return target
+
+
+@router.post("/{user_id}/reject", response_model=UserRead)
+def reject_registration(
+    user_id: uuid.UUID,
+    payload: RejectRegistrationRequest,
+    current_admin: Annotated[User, Depends(require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Reject a pending registration and keep account disabled (Admin only)."""
+    from datetime import datetime, timezone
+    from app.models.refresh_token import RefreshToken
+    from app.services.governance_service import GovernanceService
+
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    if target.id == current_admin.id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot reject your own account")
+
+    target.account_status = "REJECTED"
+    target.is_active = False
+    target.reviewed_by = current_admin.id
+    target.reviewed_at = datetime.now(timezone.utc)
+    target.review_note = payload.review_note.strip() if payload.review_note else None
+    db.query(RefreshToken).filter(RefreshToken.user_id == target.id).update(
+        {"is_revoked": True, "revoked_at": datetime.now(timezone.utc)}
+    )
+    db.commit()
+    db.refresh(target)
+
+    GovernanceService.log_audit(
+        db,
+        current_admin,
+        "USER_REGISTRATION_REJECTED",
+        "user",
+        str(target.id),
+        {"review_note": target.review_note},
+    )
+    return target
+
+
+@router.post("/{user_id}/revoke-sessions", status_code=status.HTTP_200_OK)
+def revoke_user_sessions(
+    user_id: uuid.UUID,
+    current_admin: Annotated[User, Depends(require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Revoke all active refresh tokens for a user (Admin only)."""
+    from datetime import datetime, timezone
+    from app.models.refresh_token import RefreshToken
+    from app.services.governance_service import GovernanceService
+
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    now = datetime.now(timezone.utc)
+    revoked_count = (
+        db.query(RefreshToken)
+        .filter(RefreshToken.user_id == target.id, RefreshToken.is_revoked == False)
+        .update({"is_revoked": True, "revoked_at": now})
+    )
+    db.commit()
+    GovernanceService.log_audit(
+        db,
+        current_admin,
+        "USER_SESSIONS_REVOKED",
+        "user",
+        str(target.id),
+        {"revoked_count": revoked_count},
+    )
+    return {"revoked": revoked_count}
