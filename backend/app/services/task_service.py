@@ -155,9 +155,26 @@ class TaskService:
         initial_status = TaskStatus.PENDING.value
         assigned_at = None
         if task_in.assigned_worker_id:
-            worker = db.query(User).filter(User.id == task_in.assigned_worker_id).first()
-            if not worker or not worker.is_active:
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Assigned worker not found or inactive")
+            worker = (
+                db.query(User)
+                .options(joinedload(User.role))
+                .filter(User.id == task_in.assigned_worker_id)
+                .first()
+            )
+            if (
+                not worker
+                or not worker.is_active
+                or getattr(worker, "account_status", "APPROVED") != "APPROVED"
+            ):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Assigned worker not found, inactive, or not approved",
+                )
+            if not worker.role or worker.role.name != "WORKER":
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Tasks can only be assigned to users with the WORKER role",
+                )
 
             # If team is set, worker must be a member of that team
             if task_in.team_id:
@@ -328,9 +345,26 @@ class TaskService:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Operation not permitted")
 
         # Worker Validation
-        worker = db.query(User).filter(User.id == assign_in.worker_id).first()
-        if not worker or not worker.is_active:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Worker not found or inactive")
+        worker = (
+            db.query(User)
+            .options(joinedload(User.role))
+            .filter(User.id == assign_in.worker_id)
+            .first()
+        )
+        if (
+            not worker
+            or not worker.is_active
+            or getattr(worker, "account_status", "APPROVED") != "APPROVED"
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Worker not found, inactive, or not approved",
+            )
+        if not worker.role or worker.role.name != "WORKER":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Tasks can only be assigned to users with the WORKER role",
+            )
 
         # If task has a team, worker must be a member of that team
         if task.team_id:
@@ -372,6 +406,16 @@ class TaskService:
             notes=assign_in.notes.strip() if assign_in.notes else None,
         )
         db.add(assignment)
+        from app.models.governance import Notification
+        db.add(
+            Notification(
+                user_id=worker.id,
+                title="Task Assigned",
+                message=f"You have been assigned to '{task.title}'.",
+                category="TASK",
+                link_url="/worker/tasks",
+            )
+        )
         db.commit()
         return TaskService.get_task(db, task.id, current_user)
 

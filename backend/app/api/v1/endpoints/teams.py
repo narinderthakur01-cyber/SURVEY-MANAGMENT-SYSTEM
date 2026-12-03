@@ -40,10 +40,10 @@ def create_team(
 
     if team_in.supervisor_id:
         supervisor = db.query(User).filter(User.id == team_in.supervisor_id).first()
-        if not supervisor:
+        if not supervisor or not supervisor.is_active or getattr(supervisor, "account_status", "APPROVED") != "APPROVED":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Supervisor user does not exist",
+                detail="Supervisor user does not exist, is inactive, or is not approved",
             )
         # Ensure user has SUPERVISOR or ADMIN role
         if supervisor.role.name not in ["SUPERVISOR", "ADMIN"]:
@@ -231,6 +231,11 @@ def add_team_member(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only users with the WORKER role can be added as team members",
+        )
+    if not target_user.is_active or getattr(target_user, "account_status", "APPROVED") != "APPROVED":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only active, approved workers can be added to a team",
         )
 
     # Check for duplicate membership

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../../store/authStore';
-import api, { apiRequest } from '../../lib/api';
+import api, { apiRequest, listAll } from '../../lib/api';
 import { User, Role, Team } from '../../types/auth';
 import {
   Users,
@@ -98,9 +98,9 @@ export const AdminDashboard: React.FC = () => {
     setError(null);
     try {
       const [usersData, rolesData, teamsData] = await Promise.all([
-        apiRequest<User[]>('/users'),
+        listAll<User>('/users'),
         apiRequest<Role[]>('/roles'),
-        apiRequest<Team[]>('/teams'),
+        listAll<Team>('/teams'),
       ]);
       setUsersList(usersData);
       setRolesList(rolesData);
@@ -279,7 +279,9 @@ export const AdminDashboard: React.FC = () => {
   const supervisorsList = sortedUsers.filter(
     (u) => u.role?.name === 'SUPERVISOR' || u.role?.name === 'ADMIN'
   );
-  const workersList = sortedUsers.filter((u) => u.role?.name === 'WORKER');
+  const workersList = sortedUsers.filter((u) =>
+    u.role?.name === 'WORKER' && u.is_active && u.account_status === 'APPROVED'
+  );
   const sortedTeams = [...teamsList].sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );

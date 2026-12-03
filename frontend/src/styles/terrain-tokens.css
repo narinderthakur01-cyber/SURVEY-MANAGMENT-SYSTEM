@@ -173,6 +173,11 @@ html.lenis, html.lenis body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
+select.terrain-input option {
+  background-color: var(--surface-input);
+  color: var(--color-text-primary);
+}
+
 .terrain-input::placeholder {
   color: var(--color-text-tertiary);
 }

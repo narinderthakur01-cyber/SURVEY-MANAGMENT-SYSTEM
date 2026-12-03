@@ -192,3 +192,14 @@ export async function downloadBlob(endpoint: string, filename: string): Promise<
 }
 
 export default api;
+
+export async function listAll<T>(endpoint: string): Promise<T[]> {
+  const items: T[] = [];
+  const limit = 500;
+  const separator = endpoint.includes('?') ? '&' : '?';
+  for (let skip = 0; ; skip += limit) {
+    const { data } = await api.get<T[]>(`${endpoint}${separator}skip=${skip}&limit=${limit}`);
+    items.push(...data);
+    if (data.length < limit) return items;
+  }
+}

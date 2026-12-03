@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import api from '../../lib/api';
+import api, { listAll } from '../../lib/api';
 import { Task, TaskCreatePayload, TaskPriority, TaskStatus } from '../../types/task';
 import { Survey } from '../../types/survey';
+import { Team, User } from '../../types/auth';
+import { useAuthStore } from '../../store/authStore';
 import {
   ClipboardList,
   Plus,
@@ -23,18 +25,17 @@ import {
   Flag,
 } from 'lucide-react';
 
-interface TeamOption {
-  id: string;
-  name: string;
-  supervisor_id?: string;
-  members?: Array<{ user: { id: string; full_name: string; email: string } }>;
-}
+const isEligibleWorker = (user: User | null | undefined): user is User =>
+  user?.is_active === true && user.account_status === 'APPROVED' && user.role?.name === 'WORKER';
 
 export const AdminTaskManagementPage: React.FC = () => {
+  const isAdmin = useAuthStore((state) => state.user?.role?.name === 'ADMIN');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [surveys, setSurveys] = useState<Survey[]>([]);
-  const [teams, setTeams] = useState<TeamOption[]>([]);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [allWorkers, setAllWorkers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,16 +78,19 @@ export const AdminTaskManagementPage: React.FC = () => {
   const fetchData = async () => {
     try {
       setIsLoading(true);
-      const [tasksRes, surveysRes, teamsRes] = await Promise.all([
+      setLoadError(null);
+      const [tasksRes, surveysRes, teamsData, workers] = await Promise.all([
         api.get<Task[]>('/tasks'),
         api.get<Survey[]>('/surveys'),
-        api.get<TeamOption[]>('/teams'),
+        listAll<Team>('/teams'),
+        isAdmin ? listAll<User>('/users?role_name=WORKER') : Promise.resolve([]),
       ]);
       setTasks(tasksRes.data);
       setSurveys(surveysRes.data);
-      setTeams(teamsRes.data);
-    } catch (err: any) {
-      console.error('Failed to load tasks and references', err);
+      setTeams(teamsData);
+      setAllWorkers(workers.filter(isEligibleWorker));
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load tasks and assignment options.');
     } finally {
       setIsLoading(false);
     }
@@ -97,18 +101,33 @@ export const AdminTaskManagementPage: React.FC = () => {
   }, []);
 
   // Filter only published surveys for task creation (strictly enforcing version immutability)
-  const publishedSurveys = surveys.filter(
-    (s) => s.latest_version && s.latest_version.status === 'PUBLISHED'
-  );
+  const publishedSurveys = surveys.flatMap((survey) => {
+    const version = survey.versions.find((version) => version.status === 'PUBLISHED');
+    return version ? [{ survey, version }] : [];
+  });
 
-  // Eligible team members for selected team
+  // Eligible workers for Create Task: team members if team selected, else all active approved workers
   const activeTeam = teams.find((t) => t.id === selectedTeamId);
-  const eligibleTeamWorkers = activeTeam?.members || [];
+  const eligibleCreateWorkers: Array<{ id: string; full_name: string; email: string }> = selectedTeamId
+    ? (activeTeam?.members || [])
+        .map((m) => m.user)
+        .filter(isEligibleWorker)
+    : allWorkers;
+
+  // Eligible workers for Assign/Reassign modal: task's team members if team_id set, else all active approved workers
+  const assignTaskTeam = taskToAssign?.team_id
+    ? teams.find((tm) => tm.id === taskToAssign.team_id)
+    : undefined;
+  const eligibleAssignWorkers: Array<{ id: string; full_name: string; email: string }> = taskToAssign?.team_id
+    ? (assignTaskTeam?.members || [])
+        .map((m) => m.user)
+        .filter(isEligibleWorker)
+    : allWorkers;
 
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim() || !selectedSurveyVersionId) {
-      setCreateError('Task title and a published survey version are required');
+    if (!newTitle.trim() || !selectedSurveyVersionId || (!isAdmin && !selectedTeamId)) {
+      setCreateError('Enter a task title, select a published survey, and select a team if required.');
       return;
     }
 
@@ -138,8 +157,8 @@ export const AdminTaskManagementPage: React.FC = () => {
       setNewDueDate('');
       setNewLocationName('');
       await fetchData();
-    } catch (err: any) {
-      setCreateError(err.response?.data?.detail || 'Failed to create task');
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : 'Failed to create task');
     } finally {
       setIsCreating(false);
     }
@@ -160,8 +179,8 @@ export const AdminTaskManagementPage: React.FC = () => {
       setReassignWorkerId('');
       setReassignNotes('');
       await fetchData();
-    } catch (err: any) {
-      setAssignError(err.response?.data?.detail || 'Failed to assign worker');
+    } catch (err) {
+      setAssignError(err instanceof Error ? err.message : 'Failed to assign worker');
     } finally {
       setIsAssigning(false);
     }
@@ -304,6 +323,10 @@ export const AdminTaskManagementPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <p role="alert" className="text-sm text-[var(--status-error)]">{loadError}</p>
+      )}
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -556,15 +579,15 @@ export const AdminTaskManagementPage: React.FC = () => {
 
       {/* Modal: Create Field Task */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-lg w-full p-6 my-8 animate-in fade-in zoom-in duration-150">
-            <h2 className="text-lg font-bold text-slate-900 mb-1">Create Field Task</h2>
-            <p className="text-xs text-slate-500 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="terrain-card rounded-2xl shadow-2xl border border-[var(--color-border-subtle)] max-w-lg w-full p-6 my-8 animate-in fade-in zoom-in duration-150">
+            <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-1">Create Field Task</h2>
+            <p className="text-xs text-[var(--color-text-secondary)] mb-4">
               Connect a published survey version with a team and assign to a field worker.
             </p>
 
             {createError && (
-              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center">
+              <div className="mb-4 p-3 rounded-xl text-xs flex items-center bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error)]">
                 <AlertTriangle className="w-4 h-4 mr-1.5 flex-shrink-0" />
                 {createError}
               </div>
@@ -572,7 +595,7 @@ export const AdminTaskManagementPage: React.FC = () => {
 
             <form onSubmit={handleCreateTask} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Task Title <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -581,44 +604,45 @@ export const AdminTaskManagementPage: React.FC = () => {
                   placeholder="e.g. Ward 14 Household Sanitation Audit"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Published Survey Version <span className="text-rose-500">*</span>
                 </label>
                 <select
                   required
                   value={selectedSurveyVersionId}
                   onChange={(e) => setSelectedSurveyVersionId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 >
                   <option value="">-- Select a published survey --</option>
-                  {publishedSurveys.map((s) => (
-                    <option key={s.id} value={s.latest_version?.id}>
-                      {s.title} (v{s.latest_version?.version_number} - Published)
+                  {publishedSurveys.map(({ survey, version }) => (
+                    <option key={version.id} value={version.id}>
+                      {survey.title} (v{version.version_number} - Published)
                     </option>
                   ))}
                 </select>
-                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                <span className="text-[11px] text-[var(--color-text-tertiary)] mt-0.5 block">
                   Only immutable published survey versions are allowed.
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Team</label>
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Team</label>
                   <select
+                    required={!isAdmin}
                     value={selectedTeamId}
                     onChange={(e) => {
                       setSelectedTeamId(e.target.value);
                       setSelectedWorkerId('');
                     }}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                   >
-                    <option value="">-- No specific team --</option>
+                    <option value="">{isAdmin ? '-- No specific team --' : '-- Choose Team --'}</option>
                     {teams.map((tm) => (
                       <option key={tm.id} value={tm.id}>
                         {tm.name}
@@ -628,31 +652,40 @@ export const AdminTaskManagementPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                     Assign Worker
                   </label>
                   <select
                     value={selectedWorkerId}
                     onChange={(e) => setSelectedWorkerId(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                   >
                     <option value="">-- Assign Later --</option>
-                    {eligibleTeamWorkers.map((m) => (
-                      <option key={m.user.id} value={m.user.id}>
-                        {m.user.full_name} ({m.user.email})
+                    {eligibleCreateWorkers.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.full_name} ({w.email})
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
+              {eligibleCreateWorkers.length === 0 && (
+                <p className="text-[11px] text-[var(--status-warning)] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] rounded-xl px-3 py-2">
+                  {selectedTeamId
+                    ? 'This team has no active, approved workers. Ask an administrator to add workers in Field Teams.'
+                    : isAdmin
+                      ? 'No active, approved workers are available. Approve or create a Worker account in Staff Directory.'
+                      : 'Select a team to see its eligible workers.'}
+                </p>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Priority</label>
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Priority</label>
                   <select
                     value={newPriority}
                     onChange={(e) => setNewPriority(e.target.value as TaskPriority)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                   >
                     <option value="LOW">Low</option>
                     <option value="MEDIUM">Medium</option>
@@ -662,18 +695,18 @@ export const AdminTaskManagementPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Due Date</label>
                   <input
                     type="date"
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Location / Address Name
                 </label>
                 <input
@@ -681,33 +714,33 @@ export const AdminTaskManagementPage: React.FC = () => {
                   placeholder="e.g. Sector 4 Community Dispensary"
                   value={newLocationName}
                   onChange={(e) => setNewLocationName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Instructions</label>
+                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Instructions</label>
                 <textarea
                   rows={2}
                   placeholder="Additional guidance for the field worker..."
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end space-x-2 pt-3 border-t border-[var(--color-border-subtle)]">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50"
+                  className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-medium disabled:opacity-50"
+                  className="terrain-btn-primary px-4 py-2 rounded-xl text-xs font-medium disabled:opacity-50"
                 >
                   {isCreating ? 'Creating Task...' : 'Create Task'}
                 </button>
@@ -719,18 +752,18 @@ export const AdminTaskManagementPage: React.FC = () => {
 
       {/* Modal: Assign / Reassign Worker */}
       {taskToAssign && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full p-6 animate-in fade-in zoom-in duration-150">
-            <h2 className="text-lg font-bold text-slate-900 mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="terrain-card rounded-2xl shadow-2xl border border-[var(--color-border-subtle)] max-w-md w-full p-6 animate-in fade-in zoom-in duration-150">
+            <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-1">
               {taskToAssign.assigned_worker_id ? 'Reassign Task Worker' : 'Assign Field Worker'}
             </h2>
-            <p className="text-xs text-slate-500 mb-4">
-              Task: <strong>{taskToAssign.title}</strong>
+            <p className="text-xs text-[var(--color-text-secondary)] mb-4">
+              Task: <strong className="text-[var(--color-text-primary)]">{taskToAssign.title}</strong>
               {taskToAssign.team_name && <span> (Team: {taskToAssign.team_name})</span>}
             </p>
 
             {assignError && (
-              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center">
+              <div className="mb-4 p-3 rounded-xl text-xs flex items-center bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error)]">
                 <AlertTriangle className="w-4 h-4 mr-1.5 flex-shrink-0" />
                 {assignError}
               </div>
@@ -738,28 +771,33 @@ export const AdminTaskManagementPage: React.FC = () => {
 
             <form onSubmit={handleAssignWorker} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Select Field Worker <span className="text-rose-500">*</span>
                 </label>
                 <select
                   required
                   value={reassignWorkerId}
                   onChange={(e) => setReassignWorkerId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 >
                   <option value="">-- Choose Worker --</option>
-                  {(
-                    teams.find((tm) => tm.id === taskToAssign.team_id)?.members || []
-                  ).map((m) => (
-                    <option key={m.user.id} value={m.user.id}>
-                      {m.user.full_name} ({m.user.email})
+                  {eligibleAssignWorkers.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.full_name} ({w.email})
                     </option>
                   ))}
                 </select>
+                {eligibleAssignWorkers.length === 0 && (
+                  <p className="mt-2 text-[11px] text-[var(--status-warning)] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] rounded-xl px-3 py-2">
+                    {taskToAssign.team_id
+                      ? 'No active workers are enrolled in this task’s team. Add workers to the team in Admin Dashboard → Field Teams first.'
+                      : 'No active approved field workers are available. Approve or create a Worker account in Staff Directory first.'}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Assignment Note / Reason (Optional)
                 </label>
                 <textarea
@@ -767,22 +805,22 @@ export const AdminTaskManagementPage: React.FC = () => {
                   placeholder="Notes explaining task priority or reassignment reason..."
                   value={reassignNotes}
                   onChange={(e) => setReassignNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end space-x-2 pt-3 border-t border-[var(--color-border-subtle)]">
                 <button
                   type="button"
                   onClick={() => setTaskToAssign(null)}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50"
+                  className="terrain-btn-secondary px-4 py-2 rounded-xl text-xs font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={isAssigning}
-                  className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-medium disabled:opacity-50"
+                  disabled={isAssigning || eligibleAssignWorkers.length === 0}
+                  className="terrain-btn-primary px-4 py-2 rounded-xl text-xs font-medium disabled:opacity-50"
                 >
                   {isAssigning ? 'Updating Assignment...' : 'Confirm Assignment'}
                 </button>

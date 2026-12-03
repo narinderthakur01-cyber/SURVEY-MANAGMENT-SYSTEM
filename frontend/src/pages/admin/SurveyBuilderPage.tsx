@@ -245,7 +245,7 @@ export const SurveyBuilderPage: React.FC = () => {
   };
 
   // Save Draft (enforcing version immutability)
-  const handleSaveDraft = async () => {
+  const handleSaveDraft = async (showSuccess = true) => {
     if (!survey) return;
 
     try {
@@ -279,14 +279,17 @@ export const SurveyBuilderPage: React.FC = () => {
         setSections(res.data.sections);
       }
 
-      setFeedback({
-        type: 'success',
-        message: `Draft successfully saved (Version ${res.data.version_number} - ${res.data.status})!`,
-      });
-    } catch (err: any) {
+      if (showSuccess) {
+        setFeedback({
+          type: 'success',
+          message: `Draft successfully saved (Version ${res.data.version_number} - ${res.data.status})!`,
+        });
+      }
+      return res.data;
+    } catch (err) {
       setFeedback({
         type: 'error',
-        message: err.response?.data?.detail || 'Failed to save survey draft.',
+        message: err instanceof Error ? err.message : 'Failed to save survey draft.',
       });
     } finally {
       setIsSaving(false);
@@ -312,19 +315,20 @@ export const SurveyBuilderPage: React.FC = () => {
       setFeedback(null);
 
       // First save current draft to ensure all latest edits are persisted
-      await handleSaveDraft();
+      const draft = await handleSaveDraft(false);
+      if (!draft) return;
 
       // Call publish
-      const res = await api.post<SurveyVersion>(`/surveys/versions/${currentVersion.id}/publish`);
+      const res = await api.post<SurveyVersion>(`/surveys/versions/${draft.id}/publish`);
       setCurrentVersion(res.data);
       setFeedback({
         type: 'success',
         message: `Version ${res.data.version_number} has been PUBLISHED! It is now immutable and ready for distribution.`,
       });
-    } catch (err: any) {
+    } catch (err) {
       setFeedback({
         type: 'error',
-        message: err.response?.data?.detail || 'Failed to publish survey version.',
+        message: err instanceof Error ? err.message : 'Failed to publish survey version.',
       });
     } finally {
       setIsPublishing(false);
@@ -430,9 +434,9 @@ export const SurveyBuilderPage: React.FC = () => {
           {/* Save Draft Button */}
           <button
             type="button"
-            onClick={handleSaveDraft}
-            disabled={isSaving}
-            className="inline-flex items-center px-4 py-2 bg-[var(--color-accent-primary)] text-[var(--color-accent-primary-contrast)] hover:bg-[var(--color-accent-primary-hover)] text-white text-xs font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50"
+            onClick={() => void handleSaveDraft()}
+            disabled={isSaving || isPublishing}
+            className="terrain-btn-primary inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50"
           >
             <Save className="w-4 h-4 mr-1.5" />
             {isSaving ? 'Saving...' : 'Save Draft'}
@@ -443,7 +447,7 @@ export const SurveyBuilderPage: React.FC = () => {
             <button
               type="button"
               onClick={handlePublish}
-              disabled={isPublishing}
+              disabled={isSaving || isPublishing}
               className="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50"
             >
               <Send className="w-4 h-4 mr-1.5" />
@@ -455,7 +459,7 @@ export const SurveyBuilderPage: React.FC = () => {
 
       {/* Immutability Banner */}
       {isCurrentPublished && (
-        <div className="bg-sky-50 border border-sky-200 p-4 rounded-xl flex items-start space-x-3 text-sky-900 text-xs">
+        <div className="bg-[var(--status-info-bg)] border border-[var(--status-info-border)] p-4 rounded-xl flex items-start space-x-3 text-[var(--color-text-primary)] text-xs">
           <HelpCircle className="w-5 h-5 text-sky-600 flex-shrink-0 mt-0.5" />
           <div>
             <span className="font-bold">Version Immutability Active:</span> Version{' '}
@@ -643,7 +647,7 @@ export const SurveyBuilderPage: React.FC = () => {
                             <span className="w-6 h-6 rounded-full bg-[var(--color-bg-subtle)] text-[var(--color-text-secondary)] font-bold text-xs flex items-center justify-center">
                               {qIdx + 1}
                             </span>
-                            <div className="flex items-center text-xs font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded">
+                            <div className="flex items-center text-xs font-semibold text-[var(--color-text-primary)] bg-[var(--color-bg-subtle)] px-2.5 py-1 rounded">
                               <IconComponent className="w-3.5 h-3.5 mr-1 text-sky-600" />
                               {qConfig?.label}
                             </div>
@@ -669,7 +673,7 @@ export const SurveyBuilderPage: React.FC = () => {
                                     })
                                   );
                                 }}
-                                className="text-[11px] border border-[var(--color-border-subtle)] rounded px-1.5 py-0.5 text-[var(--color-text-secondary)] bg-[var(--color-bg-surface)] mr-1"
+                                className="terrain-input text-[11px] rounded px-1.5 py-0.5 mr-1"
                                 title="Move to section"
                               >
                                 {sections.map((s, si) => (
