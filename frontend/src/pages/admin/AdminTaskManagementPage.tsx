@@ -579,8 +579,8 @@ export const AdminTaskManagementPage: React.FC = () => {
 
       {/* Modal: Create Field Task */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="terrain-card rounded-2xl shadow-2xl border border-[var(--color-border-subtle)] max-w-lg w-full p-6 my-8 animate-in fade-in zoom-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="terrain-card rounded-2xl shadow-2xl border border-[var(--color-border-subtle)] max-w-lg w-full max-h-full overflow-y-auto p-6 animate-in fade-in zoom-in duration-150">
             <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-1">Create Field Task</h2>
             <p className="text-xs text-[var(--color-text-secondary)] mb-4">
               Connect a published survey version with a team and assign to a field worker.
@@ -595,10 +595,10 @@ export const AdminTaskManagementPage: React.FC = () => {
 
             <form onSubmit={handleCreateTask} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                <label htmlFor="task-title" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Task Title <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <input id="task-title"
                   type="text"
                   required
                   placeholder="e.g. Ward 14 Household Sanitation Audit"
@@ -609,10 +609,10 @@ export const AdminTaskManagementPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                <label htmlFor="task-survey-version" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Published Survey Version <span className="text-rose-500">*</span>
                 </label>
-                <select
+                <select id="task-survey-version"
                   required
                   value={selectedSurveyVersionId}
                   onChange={(e) => setSelectedSurveyVersionId(e.target.value)}
@@ -632,8 +632,8 @@ export const AdminTaskManagementPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Team</label>
-                  <select
+                  <label htmlFor="task-team" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Team</label>
+                  <select id="task-team"
                     required={!isAdmin}
                     value={selectedTeamId}
                     onChange={(e) => {
@@ -652,10 +652,10 @@ export const AdminTaskManagementPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                  <label htmlFor="task-worker" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                     Assign Worker
                   </label>
-                  <select
+                  <select id="task-worker"
                     value={selectedWorkerId}
                     onChange={(e) => setSelectedWorkerId(e.target.value)}
                     className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
@@ -681,8 +681,8 @@ export const AdminTaskManagementPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Priority</label>
-                  <select
+                  <label htmlFor="task-priority" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Priority</label>
+                  <select id="task-priority"
                     value={newPriority}
                     onChange={(e) => setNewPriority(e.target.value as TaskPriority)}
                     className="w-full px-3 py-2 terrain-input rounded-xl text-xs"
@@ -695,8 +695,8 @@ export const AdminTaskManagementPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Due Date</label>
-                  <input
+                  <label htmlFor="task-due-date" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Due Date</label>
+                  <input id="task-due-date"
                     type="date"
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
@@ -706,10 +706,10 @@ export const AdminTaskManagementPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                <label htmlFor="task-location" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Location / Address Name
                 </label>
-                <input
+                <input id="task-location"
                   type="text"
                   placeholder="e.g. Sector 4 Community Dispensary"
                   value={newLocationName}
@@ -719,8 +719,8 @@ export const AdminTaskManagementPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Instructions</label>
-                <textarea
+                <label htmlFor="task-instructions" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">Instructions</label>
+                <textarea id="task-instructions"
                   rows={2}
                   placeholder="Additional guidance for the field worker..."
                   value={newDescription}
@@ -753,7 +753,7 @@ export const AdminTaskManagementPage: React.FC = () => {
       {/* Modal: Assign / Reassign Worker */}
       {taskToAssign && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="terrain-card rounded-2xl shadow-2xl border border-[var(--color-border-subtle)] max-w-md w-full p-6 animate-in fade-in zoom-in duration-150">
+          <div className="terrain-card rounded-2xl shadow-2xl border border-[var(--color-border-subtle)] max-w-md w-full max-h-full overflow-y-auto p-6 animate-in fade-in zoom-in duration-150">
             <h2 className="text-lg font-bold text-[var(--color-text-primary)] mb-1">
               {taskToAssign.assigned_worker_id ? 'Reassign Task Worker' : 'Assign Field Worker'}
             </h2>
@@ -771,10 +771,10 @@ export const AdminTaskManagementPage: React.FC = () => {
 
             <form onSubmit={handleAssignWorker} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                <label htmlFor="assignment-worker" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Select Field Worker <span className="text-rose-500">*</span>
                 </label>
-                <select
+                <select id="assignment-worker"
                   required
                   value={reassignWorkerId}
                   onChange={(e) => setReassignWorkerId(e.target.value)}
@@ -797,10 +797,10 @@ export const AdminTaskManagementPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                <label htmlFor="assignment-note" className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
                   Assignment Note / Reason (Optional)
                 </label>
-                <textarea
+                <textarea id="assignment-note"
                   rows={2}
                   placeholder="Notes explaining task priority or reassignment reason..."
                   value={reassignNotes}

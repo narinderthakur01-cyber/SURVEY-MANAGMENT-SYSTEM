@@ -244,7 +244,7 @@ export const LiveTrackingPage: React.FC = () => {
     <div className="space-y-6 font-mono">
       {/* Header and Controls */}
       <div className="terrain-card rounded-2xl p-6 border border-[#2C3E34]/60">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[#5BA4A8]/20 text-[#5BA4A8] border border-[#5BA4A8]/40 mb-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#3EB870]" />
@@ -261,11 +261,12 @@ export const LiveTrackingPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center space-x-3 text-xs">
+          <div className="flex min-w-0 flex-wrap items-center gap-3 text-xs">
             <select
+              aria-label="Filter by field unit"
               value={selectedTeamFilter}
               onChange={(e) => setSelectedTeamFilter(e.target.value)}
-              className="terrain-input rounded-xl px-3 py-2 text-xs"
+              className="terrain-input max-w-full rounded-xl px-3 py-2 text-xs"
             >
               <option value="ALL">All Field Units</option>
               {Array.from(new Set(workers.map((w) => JSON.stringify({ id: w.team_id, name: w.team_name }))))
